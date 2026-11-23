@@ -848,6 +848,23 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   const QB = [['Hoảng loạn', '< 15%', 'bad'], ['Yếu', '15–30%', 'warn'], ['Trung bình', '30–50%', ''], ['Khỏe', '≥ 50%', 'good']];
   /* 21/11/2026 – thẻ SỐ LIỆU THÁNG (bctc/ops.py – máy tính tính sẵn, payload s.ops): mỗi mã 1 chỉ tiêu chính, kỳ trọn mới nhất, so cùng kỳ,
    * 13 cột nhỏ = 13 kỳ gần nhất (cột cuối đậm); cảng biển thêm dòng "tháng đang chạy" so cùng số ngày năm trước; cuối thẻ: thị phần Lạch Huyện. */
+  // 23/11/2026: xác suất VN-Index tăng theo lịch (thứ / tuần / tháng / quý) – máy tính thống kê từ lịch sử giá
+  // 24/11/2026: báo cáo phân tích mới nhận qua email (HSC, TCBS…) của mã đang giữ / theo dõi
+  function cknCard(L) {
+    if (!(L || []).length) return '';
+    const cl = rc => (rc === 1 ? 'good' : rc === -1 ? 'bad' : '');
+    return `<div class="card"><h2>Báo cáo phân tích mới <span class="n">qua email</span></h2>${L.map(x => `<button class="it" data-open="${esc(x.t)}"><span class="ic ${cl(x.rc)}">${x.rc === 1 ? '↑' : x.rc === -1 ? '↓' : '•'}</span>
+      <div><b>${esc(x.t)} · ${esc(x.bk)}${x.r ? ' · ' + esc(x.r) : ''}${isN(x.tg) ? ' · mục tiêu ' + px(x.tg) : ''}</b><small>${dm(x.d)} · ${esc(x.ti)}</small></div></button>`).join('')}</div>`;
+  }
+  function seaCard(o) {
+    const A = (o && o.c) || [], C = ['d1', 'w0', 'm0', 'm1', 'q0', 'tet'].map(k => A.find(c => c.k === k && isN(c.P))).filter(Boolean);
+    if (!C.length) return '';
+    const col = P => (P >= 0.6 ? 'var(--up)' : P < 0.5 ? 'var(--dn)' : 'var(--ref)');
+    const LB = { d1: c => 'Phiên ' + c.lb.replace('Thứ ', 'T'), w0: c => (/tới/.test(c.sub) ? 'Tuần tới' : 'Tuần này') + (/phái sinh/.test(c.sub) ? ' · đáo hạn PS' : ''), m1: c => c.lb + ' (tới)', tet: () => 'Trước Tết' };
+    return `<div class="card"><h2>Xác suất VN-Index tăng theo lịch <span class="n">${o.rg ? o.rg[0] + '–' + o.rg[1] : ''}</span></h2><div class="wg num">${C.map(c => `<div title="${esc(c.up + '/' + c.n + ' ' + c.u + ' tăng · tin cậy ' + (c.cf || ''))}">
+      <small>${esc(LB[c.k] ? LB[c.k](c) : c.lb)}</small><b style="color:${col(c.P)}">${n0.format(c.P * 100)}%</b><span class="muted" style="font-weight:700">${c.up}/${c.n} ${esc(c.u)}${isN(c.sf) ? ` · <span class="${ud(c.sf)}">${fm(c.sf)}</span>` : ''}</span></div>`).join('')}</div>
+      <p class="muted" style="margin:8px 0 0;font-size:12px">Tỷ lệ số lần tăng trong quá khứ (đã hiệu chỉnh mẫu nhỏ) – chỉ là xác suất lịch sử, không phải dự báo chắc chắn.</p></div>`;
+  }
   function opsCard(o) {
     const it = (o && o.it) || [];
     if (!it.length) return '';
@@ -996,7 +1013,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     const td = sm && sm.td;
     const sim = td ? simCard(td) : '';
     const opsC = opsCard(s.ops);                                     // 21/11: số liệu kinh doanh theo tháng
-    el.innerHTML = mkt + pfc + todo + sim + opsC + opp + movers + csw + world
+    el.innerHTML = mkt + pfc + todo + sim + opsC + opp + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
       + `<p class="muted" style="margin:6px 4px 10px">Máy tính tính lúc ${dmhm(s.ts)}${mk.bts ? ' · bản tin thị trường ' + dmhm(mk.bts) : ''}${LIVE_OK ? ' · giá mã lấy trực tiếp lúc ' + hm(QTS) : ''}. <button class="lk" id="bSync3" style="border:0;background:none;color:var(--pri-ink);font-weight:800;padding:0">⟳ Tải lại</button></p>`;
     const qc = el.querySelector('#qBr');                 // chạm / rê trên biểu đồ độ rộng → hiện ngày và giá trị của cột đó (vùng chạm = cả cột, không chỉ thanh)
     if (qc && td) { const Hq = td.hist || [], Dq = td.hd || [], cap = el.querySelector('#qCap');
@@ -1230,6 +1247,12 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       ${se.ta ? `<p><b>Kỹ thuật:</b> ${esc(se.ta)}${isN(se.prob) ? ` · xác suất tăng sau 10 phiên ≈ ${n0.format(se.prob * 100)}%` : ''}</p>` : ''}${se.scn ? `<p>${esc(se.scn)}</p>` : ''}
       ${(se.risk || []).length ? `<p><b>Điều có thể làm gãy luận điểm:</b> ${se.risk.map(esc).join(' · ')}</p>` : ''}${(se.wt || []).length ? `<p><b>Cần theo dõi:</b> ${se.wt.map(esc).join(' · ')}</p>` : ''}</div>`;
     if (o && !se) h += `<div class="blk"><h4>Cơ hội – ${o.cls === 'invest' ? 'đủ 5 điều kiện' : 'chờ giá hợp lý'}</h4><p>${esc(o.idea || '')} · chất lượng luận điểm <b>${o.q ?? '–'}/100</b> · P/E dự phóng <b>${isN(o.pe) ? n1.format(o.pe) : '–'}</b></p>${o.act ? `<p><b class="${cl(o.at)}">${esc(o.act)}</b></p>` : ''}</div>`;
+    const ck = (s.ck || {})[t], cp = quote(t).price;   // 23/11/2026: ý kiến các CTCK lớn (tab Báo cáo CTCK trên máy tính)
+    if (ck) h += `<div class="blk"><h4>Ý kiến các CTCK lớn${ck.at ? ` <span class="muted" style="font-weight:600">· cập nhật ${dm(ck.at)}</span>` : ''}</h4>
+      <p><span class="tag ${tn(ck.tone)}">${esc(ck.mood || '')}</span> ${ck.pos || 0} tích cực · ${ck.neu || 0} trung lập · ${ck.neg || 0} tiêu cực <span class="muted">(theo CTCK)</span></p>
+      ${ck.all && ck.all.n ? `<p class="muted">Tất cả ${ck.all.n} báo cáo 12 tháng: <b class="u">${ck.all.pos} tích cực</b> · ${ck.all.neu} trung lập · <b class="d">${ck.all.neg} tiêu cực</b></p>` : ''}
+      ${isN(ck.tmed) ? `<p class="num">Giá mục tiêu ${ck.tmin !== ck.tmax ? `${px(ck.tmin)}–${px(ck.tmax)} · trung vị ` : ''}<b>${px(ck.tmed)}</b>${isN(cp) && cp > 0 ? ` · <b class="${ud(ck.tmed / cp - 1)}">${fm(ck.tmed / cp - 1)}</b> so giá hiện tại` : ''}</p>` : ''}
+      <p class="muted">${(ck.b || []).map(r => `${esc(r[0])}: ${esc(r[1] || '–')}${isN(r[2]) ? ' ' + px(r[2]) : ''}${r[3] ? ' (' + dm(r[3]) + ')' : ''}`).join(' · ')}</p></div>`;
     const mo = (se && se.mo) || (tr && { lb: tr.lb, lo: tr.lo, hi: tr.hi, sl: tr.sl, tp: tr.tp });
     if (mo) h += `<div class="blk"><h4>Kế hoạch giao dịch (kỹ thuật)</h4><p><b>${esc(mo.lb || '')}</b></p>${isN(mo.lo) ? `<p class="num">Vùng mua <b>${px(mo.lo)}–${px(mo.hi)}</b> · cắt lỗ <b class="d">${px(mo.sl)}</b> · chốt lời <b class="u">${px(mo.tp)}</b></p>` : ''}${mo.hold ? `<p>${esc(mo.hold)}</p>` : ''}${tr && tr.ev ? `<p class="muted">${esc(tr.ev)}${isN(tr.rs) ? ' · RS ' + tr.rs : ''}</p>` : ''}${tr && tr.fw ? `<p class="d">⚠ Cơ bản: ${esc(tr.fw)}</p>` : ''}</div>`;
     if (tp) h += `<div class="blk"><h4>Lệnh trading đang mở</h4><p><b class="${cl(tp.tone)}">${esc(tp.txt || '')}</b>${isN(tp.pnl) ? ` · lãi / lỗ ${fm(tp.pnl)}` : ''}</p></div>`;
