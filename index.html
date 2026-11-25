@@ -354,7 +354,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const rid = p => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 7);
   const LS = { get(k, d) { try { const v = localStorage.getItem('qm-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('qm-' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }, del(k) { try { localStorage.removeItem('qm-' + k); } catch (e) { /* bỏ qua */ } } };
-  const APPV = 'bản 20/11 v13';
+  const APPV = 'bản 25/11 v14';
   const RECENT_MAX = 10;              // Tra mã: chỉ giữ 10 mã tra gần nhất
   const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // xem thử trên máy tính: đọc thẳng app, không cần Gist
   const th = LS.get('theme', '') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -845,6 +845,43 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     ['🧠', 'hi', 'Jim Simons là ai, mình học được gì?', () => `Quỹ Medallion của Jim Simons chỉ đúng hơn 50% một chút, nhưng giao dịch cực nhiều, có dữ liệu từng giây và bán khống được. Mình chỉ có giá theo ngày, hàng về T+2, mỗi vòng mất phí và thuế – nên chỉ giữ lại thứ thật sự vượt qua kiểm định. Cái học được là cách nghĩ: đếm, tính kỳ vọng, kiểm chứng, rồi làm đúng luật. Kết luận ở đây đặt cạnh phân tích doanh nghiệp, không thay thế.`],
   ];
   
+  /* 25/11/2026 – TRỢ LÝ: mọi giải thích gom về một chỗ (bấm hình Emilya ở đầu trang hoặc nút "Giải thích ›"). Thẻ trên trang chỉ còn số và việc cần làm. */
+  let SIM_RULES = '';
+  const GLOSS = [
+    ['Độ rộng thị trường', 'Trong các mã đủ thanh khoản, bao nhiêu % đang trên đường trung bình 20 phiên (MA20). Nhiều = thị trường khỏe; dưới 15% = hoảng loạn (gần như mã nào cũng bị bán).'],
+    ['MA20 · MA50 · MA200', 'Giá đóng cửa trung bình 20 / 50 / 200 phiên gần nhất. Giá trên đường trung bình = xu hướng đang lên ở khung đó. MA200 dùng cho xu hướng dài hạn.'],
+    ['P/E thị trường', 'Giá của cả thị trường chia cho lợi nhuận 4 quý. VN-Index: dưới 11 là rẻ, 13–15 trung bình, trên 17 là đắt (so với lịch sử 10 năm).'],
+    ['Giá mục tiêu CTCK', 'Mức giá công ty chứng khoán kỳ vọng sau 12 tháng. CTCK hiếm khi khuyến nghị Bán, nên hãy xem họ NÂNG hay HẠ mục tiêu, và giá hiện tại đã vượt mục tiêu chưa.'],
+    ['Tăng tốc / chậm lại', 'So tốc độ tăng của 3 tháng gần nhất với 3 tháng trước đó (đều so cùng kỳ năm trước). Chậm lại 2 kỳ liền là dấu hiệu sớm trước khi BCTC xấu đi.'],
+    ['An toàn vốn', '7 luật cố định: không margin, một mã ≤ 25%, một ngành ≤ 40%, 5–12 mã, không quá 20% ở mã yếu, lỗ quá 20% phải xem lại lý do mua, luôn có tiền dự phòng. Mất 50% phải lãi 100% mới về vốn.'],
+    ['Bị gọi ký quỹ (call margin)', 'Khi vay margin mà cổ phiếu giảm tới mức tỷ lệ ký quỹ dưới ~35%, công ty chứng khoán buộc nộp thêm tiền hoặc tự bán cổ phiếu của bạn – thường đúng lúc giá thấp nhất.'],
+    ['Giá chờ mua', 'Mức giá bạn tự đặt cho mã theo dõi. Giá về tới đó thì app báo ở mục Cần để ý – mua theo kế hoạch, không mua theo cảm xúc trong phiên.'],
+    ['RS – sức mạnh giá', 'Mã đang tăng mạnh hơn bao nhiêu % số mã khác trong 3–12 tháng. RS 80 = mạnh hơn 80% thị trường.'],
+    ['T+2', 'Mua hôm nay thì chiều ngày làm việc thứ hai sau đó cổ phiếu mới về tài khoản và bán được. Vì vậy lệnh ngắn hạn giữ tối thiểu 3 phiên.'],
+    ['Trần / sàn', 'Trong một phiên giá chỉ được tăng giảm tối đa ±7% (HOSE), ±10% (HNX), ±15% (UPCoM) so với giá tham chiếu.'],
+    ['Cổ tức tiền & ngày chốt quyền', 'Mua trước ngày giao dịch không hưởng quyền thì được nhận cổ tức. Vào ngày đó giá tham chiếu bị trừ đúng phần cổ tức – không phải cổ phiếu giảm giá.'],
+  ];
+  function emiSheet() {
+    const s = SNAP || {}, td = (s.sim || {}).td || {}, g = s.gd;
+    const r0 = (td.play || [])[0] || {}, a0 = (r0.g || [])[0];
+    const X = { br: td.br, lim: td.lim || .15, sh0: r0.sh, base: td.base || null, a: a0 ? { p: a0.p, ev: a0.ev, pc: a0.pc, ep: a0.ep, epp: a0.epp } : null, tr: td.tr || null };
+    const F = { p: v => (isN(v) ? n0.format(v * 100) + '%' : '–'), s: v => fm(v) };
+    const acc = L => L.map(l => `<details class="ql"><summary>${l[0]}</summary><p>${l[1]}</p></details>`).join('');
+    const today = [td.head ? esc(td.head) : '', g ? `An toàn vốn: ${esc(g.lv)}${(g.todo || [])[0] ? ' – ' + esc(g.todo[0]) : ''}` : ''].filter(Boolean);
+    return `<div class="grip"></div><div class="shh"><div><h3>Emilya giải thích</h3><p>Bấm vào từng dòng để xem. Số ví dụ lấy từ dữ liệu hôm nay.</p></div><button class="x" data-close aria-label="Đóng">✕</button></div>
+      ${today.length ? `<div class="card" style="margin-top:10px"><h3 class="h3" style="margin-top:0">Hôm nay</h3>${today.map(x => `<p class="qr">${x}</p>`).join('')}</div>` : ''}
+      <div class="card"><h3 class="h3" style="margin-top:0">Thuật ngữ trên màn hình</h3>${acc(GLOSS.map(x => [esc(x[0]), esc(x[1])]))}</div>
+      ${td.v ? `<div class="card"><h3 class="h3" style="margin-top:0">Tín hiệu ngắn hạn hoạt động thế nào</h3>${acc(EMI_LESSONS.map(l => ['<i>' + l[0] + '</i> ' + esc(l[2]), esc(l[3](X, F))]))}</div>` : ''}
+      ${SIM_RULES ? `<div class="card"><h3 class="h3" style="margin-top:0">Luật mua bán & độ tin cậy</h3>${SIM_RULES}</div>` : ''}`;
+  }
+  function gdCard(g) {
+    if (!g || !g.r) return '';
+    const badr = g.r.filter(r => r[2] !== 'ok');
+    return `<div class="card"><h2>An toàn vốn <span class="tag ${g.tn === 'good' ? 'up' : g.tn === 'bad' ? 'bad' : 'warn'}">${esc(g.lv)}</span><button class="lk" data-emi="g">Giải thích ›</button></h2>
+      ${badr.length ? badr.slice(0, 4).map(r => `<div class="it" style="cursor:default"><span class="ic ${r[2] === 'bad' ? 'bad' : 'warn'}">${r[2] === 'bad' ? '✕' : '!'}</span><div><b>${esc(r[0])}</b><small>${esc(r[1])}</small></div></div>`).join('')
+        : '<p class="muted" style="margin:0">Đạt cả ' + g.r.length + ' luật: không margin, không dồn một mã / một ngành, có tiền dự phòng.</p>'}
+      ${g.cr && isN(g.cr.l) ? `<p class="muted" style="margin:8px 0 0;font-size:12.5px">Nếu cổ phiếu giảm ${n0.format(g.cr.d * 100)}%: tài sản ${fm(g.cr.l)}${g.cr.c ? ' và <b class="d">bị gọi ký quỹ</b>' : ''}.</p>` : ''}</div>`;
+  }
   const QB = [['Hoảng loạn', '< 15%', 'bad'], ['Yếu', '15–30%', 'warn'], ['Trung bình', '30–50%', ''], ['Khỏe', '≥ 50%', 'good']];
   /* 21/11/2026 – thẻ SỐ LIỆU THÁNG (bctc/ops.py – máy tính tính sẵn, payload s.ops): mỗi mã 1 chỉ tiêu chính, kỳ trọn mới nhất, so cùng kỳ,
    * 13 cột nhỏ = 13 kỳ gần nhất (cột cuối đậm); cảng biển thêm dòng "tháng đang chạy" so cùng số ngày năm trước; cuối thẻ: thị phần Lạch Huyện. */
@@ -875,7 +912,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     for (const x of it) {
       if (x.sec !== sec) { sec = x.sec; h += `<h3 class="h3" style="margin:10px 0 2px">${esc(sec)}</h3>`; }
       h += `<button class="it" data-open="${esc(x.t)}" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(x.t)} <small style="font-weight:400">${esc(x.m)} · ${per(x.p)}</small></b>
-        <small>${val(x)} · <span class="${ud(x.y)}">${fm(x.y)}</span> so cùng kỳ${isN(x.yy) ? ` · lũy kế <span class="${ud(x.yy)}">${fm(x.yy)}</span>` : ''}${x.rn ? `<br>Tháng này (${esc(x.rn.c)}): <span class="${ud(x.rn.y)}">${fm(x.rn.y)}</span> so cùng số ngày năm trước` : ''}</small></div>${bars(x.sp || [])}</button>`;
+        <small>${x.tg ? `<span class="tag ${x.tn === 'good' ? 'up' : x.tn === 'bad' ? 'bad' : x.tn === 'warn' ? 'warn' : ''}" style="margin-right:6px">${esc(x.tg)}</span>` : ''}${val(x)} · <span class="${ud(x.y)}">${fm(x.y)}</span> so cùng kỳ${isN(x.yy) ? ` · lũy kế <span class="${ud(x.yy)}">${fm(x.yy)}</span>` : ''}${x.rn ? `<br>Tháng này (${esc(x.rn.c)}): <span class="${ud(x.rn.y)}">${fm(x.rn.y)}</span> so cùng số ngày năm trước` : ''}</small></div>${bars(x.sp || [])}</button>`;
     }
     // 21/11: bán lẻ – doanh thu tăng nhờ MỞ THÊM cửa hàng hay nhờ MỖI CỬA HÀNG bán nhiều hơn
     const gr = o.gr || [];
@@ -908,14 +945,16 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       : bi === 1 ? ['sleepy', '💤', 'Hôm nay mình ngồi yên nhé', 'Thị trường yếu nhưng chưa tới mức hoảng loạn. Mua bán ngắn hạn lúc này thường thua phí.']
       : bi === 3 ? ['happy', '✦', 'Thị trường vui, mình không đuổi', 'Chưa có quy tắc ngắn hạn nào thắng được phí lúc này. Phần nắm giữ dài hạn cứ để yên.']
       : ['', '', 'Chưa có gì đặc biệt', 'Không có tín hiệu đủ tin – mình tiếp tục canh giúp bạn.'];
+    let d = '';
     let h = `<div class="qh"><span class="emi ${S[0]}"><span><img src="emilya.webp" alt="" width="58" height="58"></span><i>${S[1]}</i></span>
       <div class="qsay ${nb ? 'buy' : selling ? 'sell' : ''}"><b>${S[2]}</b><p>${S[3]}</p><small><b style="display:inline;font-size:12px;color:var(--tx2)">${esc(td.head)}</b> ${esc(td.why)}${td.ctx && td.ctx.n ? ` Bối cảnh đợt này: ${esc(td.ctx.n)}${isN(td.ctx.w) ? ` – lịch sử thắng ${p0(td.ctx.w)}, ${fm(td.ctx.ev)}/lệnh, ${td.ctx.epp}/${td.ctx.ep} đợt có lãi` : ''}.` : ''}</small></div></div>`;
     if (B) {
       const H = td.hist || [], D = td.hd || [], n = H.length, mx = Math.max(.6, Math.ceil(Math.max(...H, 0) * 10) / 10), W = 300, Hh = 52, bw = n ? W / n : 0, y = v => Hh + 2 - v / mx * Hh;
-      h += `<div class="qmh"><div><span>Độ rộng thị trường</span><small>% mã còn trên MA20${td.nl ? ' · rổ ' + td.nl + ' mã' : ''}</small></div><b class="num">${p0(td.br)}<span class="tag ${B[2]}">${B[0]}</span></b></div>
+      h += `<div class="qmh"><div><span>Thị trường ngắn hạn</span><small>${p0(td.br)} mã còn trên trung bình 20 phiên</small></div><b class="num"><span class="tag ${B[2]}">${B[0]}</span></b></div>`;
+      d += `<div class="qmh"><div><span>% mã trên MA20</span><small>${td.nl ? 'rổ ' + td.nl + ' mã thanh khoản' : ''}</small></div><b class="num">${p0(td.br)}</b></div>
         <div class="qm ${B[2]}" role="img" aria-label="${p0(td.br)} số mã trên MA20 – ${B[0]}"><i style="width:${Math.min(100, td.br * 100).toFixed(1)}%"></i>${cuts.map(c => `<em style="left:${c * 100}%"></em>`).join('')}</div>
         <div class="qmx">${cuts.map(c => `<span style="left:${c * 100}%">${n0.format(c * 100)}%</span>`).join('')}</div>`;
-      if (n >= 5) h += `<div class="qc"><svg id="qBr" viewBox="0 0 ${W} ${Hh + 4}" role="img" aria-label="Độ rộng thị trường ${n} phiên gần nhất">
+      if (n >= 5) d += `<div class="qc"><svg id="qBr" viewBox="0 0 ${W} ${Hh + 4}" role="img" aria-label="Độ rộng thị trường ${n} phiên gần nhất">
           ${H.map((v, k) => `<rect data-i="${k}" x="${(k * bw + 1).toFixed(1)}" y="${y(v).toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${Math.max(1, Hh + 2 - y(v)).toFixed(1)}" rx="2" fill="${v < lim ? 'var(--dn)' : k === n - 1 ? 'var(--pri)' : 'var(--sf3)'}"></rect>`).join('')}
           <line x1="0" x2="${W}" y1="${y(lim).toFixed(1)}" y2="${y(lim).toFixed(1)}" stroke="var(--dn)" stroke-width="1" stroke-dasharray="4 3" opacity=".75"></line></svg>
           <div class="qcap"><span>${esc(D[0] || '')} · vạch đỏ ${n0.format(lim * 100)}% = hoảng loạn</span><b id="qCap">${esc(D[n - 1] || '')}: ${p0(H[n - 1])}</b></div></div>`;
@@ -933,31 +972,28 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       if (spare.length) h += `<p class="muted" style="margin:8px 0 0;font-size:12.5px">Dự phòng khi còn ô vốn (đã đủ ${isN(td.maxt) ? p0(td.maxt) : ''} tài sản): ${spare.map(x => `<b>${esc(x.t)}</b>`).join(', ')}</p>`;
     }
     if (held.length) h += `<h3 class="h3">Đang giữ theo tín hiệu</h3>` + held.map(x => `<button class="it" data-open="${esc(x.t)}"><span class="ic ${/^BÁN/.test(x.a) ? 'bad' : 'good'}">${/^BÁN/.test(x.a) ? '↓' : '•'}</span><div><b>${esc(x.a)} ${esc(x.t)}</b><small>${esc(x.p)}</small></div></button>`).join('');
-    if ((td.play || []).length) h += `<h3 class="h3" style="margin-top:14px">Cơ hội theo trạng thái thị trường <span class="muted" style="font-weight:650">(% mã trên MA20)</span></h3><div>${td.play.map(x => { const b = QB[x.i] || ['', '', ''];
+    if ((td.play || []).length) d += `<h3 class="h3" style="margin-top:14px">Cơ hội theo trạng thái thị trường <span class="muted" style="font-weight:650">(% mã trên MA20)</span></h3><div>${td.play.map(x => { const b = QB[x.i] || ['', '', ''];
       return `<div class="qp${x.now ? ' on' : ''}"><div><b>${b[0]}</b>${x.now ? ' <span class="tag info">hôm nay</span>' : ''}<small>${b[1]} · ${p0(x.sh)} số phiên</small></div>
         <div>${(x.g || []).length ? x.g.map(g => `<p><span class="qb sm">${esc(g.k)}</span> Mã ${esc(g.n)}<br><b style="font-size:13.5px">thắng ${p0(g.p)} · ${fm(g.ev)}/lệnh</b><small>${g.epp != null ? g.epp + '/' + g.ep + ' đợt có lãi' : ''}${g.pc ? ' · khoảng ' + rng(g.pc) : ''}</small></p>`).join('')
           : `<p class="muted" style="font-size:13px">Không có lợi thế ngắn hạn${x.b ? `<small>khá nhất: ${esc(x.b.n)} – thắng ${p0(x.b.p)}, ${fm(x.b.ev)}/lệnh</small>` : ''}</p>`}</div></div>`; }).join('')}</div>`;
     const t = td.tr;
-    if (t) h += `<h3 class="h3" style="margin-top:14px">Phần nắm giữ dài hạn · xu hướng VN-Index theo tháng</h3><div class="qt"><div class="qth"><div><b class="num">${n0.format(t.px)}</b><small>TB ${t.k} tháng ${n0.format(t.ma)} · ${fm(t.gap)}</small></div><span class="tag ${t.ab ? 'good' : 'warn'}">${t.ab ? '▲ trên' : '▼ dưới'} TB ${t.k} tháng</span></div>
+    if (t && t.act) h += `<p class="qr" style="margin-top:10px"><b>Phần dài hạn:</b> ${esc(t.act)}</p>`;
+    if (t) d += `<h3 class="h3" style="margin-top:14px">Phần nắm giữ dài hạn · xu hướng VN-Index theo tháng</h3><div class="qt"><div class="qth"><div><b class="num">${n0.format(t.px)}</b><small>TB ${t.k} tháng ${n0.format(t.ma)} · ${fm(t.gap)}</small></div><span class="tag ${t.ab ? 'good' : 'warn'}">${t.ab ? '▲ trên' : '▼ dưới'} TB ${t.k} tháng</span></div>
         <div class="qk two num"><div class="${t.ab ? 'on' : ''}"><small>Khi TRÊN → tháng sau</small><b>tăng ${p0(t.uw)} số lần</b><span>TB ${fm(t.uev)}/tháng (${t.un} tháng)</span></div><div class="${t.ab ? '' : 'on'}"><small>Khi DƯỚI → tháng sau</small><b>tăng ${p0(t.dw)} số lần</b><span>TB ${fm(t.dev)}/tháng (${t.dn} tháng)</span></div></div>
         <p>${esc(t.act)}</p><p class="muted" style="font-size:12px">Lịch sử ${esc((t.yr || [])[0] || '')}–${esc((t.yr || [])[1] || '')}. Lợi ích chính là tránh sụt lớn: nắm suốt từng sụt ${p0(t.ddh)}, theo xu hướng ${p0(t.ddt)}.</p></div>`;
     const inBuy = new Set(buy.map(x => x.t)), near = (td.near || []).filter(x => !inBuy.has(x.t));
-    if (near.length) h += `<h3 class="h3" style="margin-top:14px">Gần đạt – chưa phải tín hiệu</h3><div class="chips" style="margin-top:0">${near.map(x => `<button class="chip" data-open="${esc(x.t)}" style="border:0">${esc(x.t)}${x.h ? ' <small>đang giữ</small>' : ''} <span class="num">${fm(x.r5)}</span></button>`).join('')}</div>
+    if (near.length) d += `<h3 class="h3" style="margin-top:14px">Gần đạt – chưa phải tín hiệu</h3><div class="chips" style="margin-top:0">${near.map(x => `<button class="chip" data-open="${esc(x.t)}" style="border:0">${esc(x.t)}${x.h ? ' <small>đang giữ</small>' : ''} <span class="num">${fm(x.r5)}</span></button>`).join('')}</div>
       <p class="muted" style="margin:6px 0 0;font-size:12px">Mã đủ thanh khoản đang giảm mạnh nhất 5 phiên. Thành MUA khi độ rộng xuống dưới ${n0.format(lim * 100)}% và mã giảm từ 10%.</p>`;
     else if ((td.wait || []).length) h += `<p class="muted" style="margin:8px 0 0;font-size:12.5px">Chờ (mua nếu thị trường hoảng loạn): ${td.wait.map(esc).join(', ')}</p>`;
-    if (td.v) {                                             // góc Emilya giải thích – số ví dụ lấy từ dữ liệu hôm nay
-      const r0 = (td.play || [])[0] || {}, a0 = (r0.g || [])[0], X = { br: td.br, lim, sh0: r0.sh, base: td.base || null, a: a0 ? { p: a0.p, ev: a0.ev, pc: a0.pc, ep: a0.ep, epp: a0.epp } : null, tr: td.tr || null };
-      const F = { p: p0, s: v => fm(v) };
-      h += `<h3 class="h3" style="margin-top:14px">Emilya giải thích · bấm vào câu hỏi</h3>` + EMI_LESSONS.map(l => `<details class="ql"><summary><i>${l[0]}</i>${esc(l[2])}</summary><p>${esc(l[3](X, F))}</p></details>`).join('');
-    }
     const lg = Object.entries(td.log || {});
-    h += `<details class="mo"><summary>Cách làm & độ tin cậy ▾</summary>
+    SIM_RULES = `<div>
       ${td.buy_rule ? `<p class="qr"><b>Mua:</b> ${esc(td.buy_rule)}</p>` : ''}${td.sell ? `<p class="qr"><b>Bán:</b> ${esc(td.sell)}</p>` : ''}${td.stop_rule ? `<p class="qr">${esc(td.stop_rule)}</p>` : ''}
       ${td.base ? `<p class="qr"><b>Vì sao "thắng hơn 50%" chưa đủ:</b> mọi lệnh cùng cách bán, không chọn lọc, đã thắng ${p0(td.base.w)} nhưng lãi TB ${fm(td.base.ev, 2)}/lệnh (thắng nhỏ, thua to). Chỉ nhóm có hạng A/B mới có lãi TB dương đủ tin; dãy số nhỏ dưới xác suất là khoảng tin cậy 95% tính theo đợt.</p>` : ''}
       ${isN(td.maxt) ? `<p class="qr">Tổng tối đa ${p0(td.maxt)} tài sản cho các lệnh này${isN(td.cost) ? `; phí đã trừ ~${fm(td.cost, 2).replace('+', '')}/vòng` : ''}.</p>` : ''}
       ${lg.length ? `<p class="qr"><b>Sổ lệnh:</b> ${lg.map(([k, v]) => `${k} ${v.c} lệnh đóng${v.w != null ? `, thắng ${n0.format(v.w * 100)}% (dự báo ${n0.format((v.pw || 0) * 100)}%)` : ''}`).join(' · ')}</p>` : ''}
-      ${td.fp ? `<p class="qr" style="font-size:11.5px;color:var(--tx3)">Dữ liệu máy tính: ${esc(td.fp)}</p>` : ''}</details>`;
-    return `<div class="card"><h2>Định lượng <span class="n">giá đến ${esc(dm(td.d) || '–')}</span>${td.v ? '' : '<span class="n">máy tính bản cũ</span>'}</h2>${h}</div>`;
+      ${td.fp ? `<p class="qr" style="font-size:11.5px;color:var(--tx3)">Dữ liệu máy tính: ${esc(td.fp)}</p>` : ''}</div>`;
+    return `<div class="card"><h2>Tín hiệu ngắn hạn <span class="n">giá đến ${esc(dm(td.d) || '–')}</span><button class="lk" data-emi="q">Giải thích ›</button></h2>${h}
+      ${d ? `<details class="mo"><summary>Chi tiết: biểu đồ 30 phiên, xác suất theo trạng thái, xu hướng tháng ▾</summary>${d}</details>` : ''}</div>`;
   }
   function renderHome() {
     const s = SNAP, el = $('#p-home');
@@ -971,9 +1007,8 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
         <div class="sub num">${isN(vn.chg) ? (vn.chg >= 0 ? '+' : '−') + n2.format(Math.abs(vn.chg)) + ' điểm · ' : ''}tuần ${fm(vn.w1)} · tháng ${fm(vn.m1)} · từ đầu năm ${fm(vn.ytd)}</div></div>${spark(vn.sp, vn.pct, 104, 42)}</div>` : '<p class="muted">Chưa có số liệu chỉ số.</p>'}
       <div class="chips">${chip(vn30)}${chip(hnx)}${chip(upc)}${pe && isN(pe.v) ? `<span class="chip num"><small>P/E thị trường</small>${n1.format(pe.v)}</span>` : ''}${vn && isN(vn.vol) ? `<span class="chip num"><small>KL khớp</small>${vol(vn.vol)}</span>` : ''}</div>
       ${reg || mood ? `<div class="reg"><span class="dot ${reg ? tn(reg.tone) : ''}"></span><div><b>${reg ? esc(reg.st) : ''}${reg && mood ? ' · ' : ''}${mood ? `Tâm lý ${esc(mood.lb)} ${mood.sc}/100` : ''}</b><p>${esc((reg && reg.txt) || (mood && mood.act) || '')}</p>
-        ${reg && isN(reg.br) ? `<p class="muted" style="margin-top:4px">${n0.format(reg.br * 100)}% cổ phiếu thanh khoản đang trên MA50 · số liệu ${dm(reg.d)}</p>` : ''}</div></div>` : ''}
-      ${br && br.n ? `<div class="sub" style="margin-top:12px">Độ rộng rổ ${br.n} mã${br.d ? ' · phiên ' + dm(br.d) : ''}: <b class="u">${br.up} tăng</b> · ${br.fl} đứng · <b class="d">${br.dn} giảm</b></div>
-        <div class="brd"><i class="bu" style="width:${(br.up / br.n * 100).toFixed(1)}%"></i><i class="bf" style="width:${(br.fl / br.n * 100).toFixed(1)}%"></i><i class="bd" style="width:${(br.dn / br.n * 100).toFixed(1)}%"></i></div>` : ''}</div>`;
+</div></div>` : ''}
+      ${br && br.n ? `<div class="sub" style="margin-top:10px">Phiên ${dm(br.d)}: <b class="u">▲ ${br.up} mã tăng</b> · <b class="d">▼ ${br.dn} giảm</b> · ${br.fl} đứng giá</div>` : ''}</div>`;
     const V = pfView(), H = V.hold.map(h => { const x = quote(h.t); return { t: h.t, p: pctOf(x), w: h.w }; }).filter(x => isN(x.p)).sort((a, b) => b.p - a.p);
     const pfc = `<div class="card"><h2>Danh mục hôm nay <button class="lk" data-go="pf">Xem ›</button></h2>
       <div class="vni"><div><div class="big num">${isN(T.nav) ? NF(T.nav >= 1e9 ? 3 : 1).format(T.nav >= 1e9 ? T.nav / 1e9 : T.nav / 1e6) : '–'}<small>${T.nav >= 1e9 ? 'tỷ' : 'triệu'}</small></div>
@@ -1013,7 +1048,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     const td = sm && sm.td;
     const sim = td ? simCard(td) : '';
     const opsC = opsCard(s.ops);                                     // 21/11: số liệu kinh doanh theo tháng
-    el.innerHTML = mkt + pfc + todo + sim + opsC + opp + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
+    el.innerHTML = mkt + pfc + todo + gdCard(s.gd) + sim + opp + opsC + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
       + `<p class="muted" style="margin:6px 4px 10px">Máy tính tính lúc ${dmhm(s.ts)}${mk.bts ? ' · bản tin thị trường ' + dmhm(mk.bts) : ''}${LIVE_OK ? ' · giá mã lấy trực tiếp lúc ' + hm(QTS) : ''}. <button class="lk" id="bSync3" style="border:0;background:none;color:var(--pri-ink);font-weight:800;padding:0">⟳ Tải lại</button></p>`;
     const qc = el.querySelector('#qBr');                 // chạm / rê trên biểu đồ độ rộng → hiện ngày và giá trị của cột đó (vùng chạm = cả cột, không chỉ thanh)
     if (qc && td) { const Hq = td.hist || [], Dq = td.hd || [], cap = el.querySelector('#qCap');
@@ -1350,7 +1385,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   function renderSheet() {
     if (!SHEET) return;
     const p = $('#pane'), y = p.scrollTop;
-    p.innerHTML = SHEET.k === 't' ? tickerSheet(SHEET.t) : txSheet();
+    p.innerHTML = SHEET.k === 't' ? tickerSheet(SHEET.t) : SHEET.k === 'emi' ? emiSheet() : txSheet();
     p.scrollTop = y;
   }
   function openSheet(o) { const was = !!SHEET; SHEET = o; $('#sheet').hidden = false; document.body.classList.add('lock'); renderSheet(); if (!was) { $('#pane').scrollTop = 0; try { history.pushState({ qs: 1 }, ''); } catch (e) { /* bỏ qua */ } } liveSoon(); }
@@ -1403,6 +1438,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   });
   /* mọi nút còn lại */
   document.addEventListener('click', async e => {
+    if (e.target.closest('#emi, [data-emi]')) { openSheet({ k: 'emi' }); return; }                // 25/11: bấm Emilya / "Giải thích ›" → trợ lý giải thích
     const b = e.target.closest('button, [data-open]'); if (!b) return;
     const d = b.dataset;
     if (d.open && !d.go) { openSheet({ k: 't', t: d.open }); return; }
