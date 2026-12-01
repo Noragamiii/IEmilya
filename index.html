@@ -349,6 +349,18 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
 .sd-kl .g3 em{font-style:normal;font-weight:700}.sd-kl .g3 em.bad{color:var(--risk)}.sd-kl .g3 em.good,.sd-kl .g3 em.info{color:var(--pri-ink)}.sd-kl .g3 em.warn{color:var(--warn)}
 .sd-kl details{margin-top:6px;font-size:13px;color:var(--tx2)}.sd-kl summary{min-height:36px;display:flex;align-items:center;font-weight:700;color:var(--pri-ink)}
 .sd-kl ul{margin:2px 0 4px 18px;padding:0}
+.am .ln{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:13.5px;line-height:1.5}
+.am .ln:first-of-type{border-top:0}
+.am .ln>span:first-child{color:var(--tx3);font-weight:800;font-size:12.5px}
+.am .ln b.u{color:var(--up)}.am .ln b.d{color:var(--dn)}
+.am .tk{display:inline-flex;align-items:center;width:auto;height:auto;border:0;background:var(--sf2);border-radius:8px;padding:2px 9px;margin:2px 4px 2px 0;font-weight:800;font-size:13px;color:var(--tx);min-height:30px;vertical-align:middle}
+.am .tk.w{background:var(--warn-soft);color:var(--warn)}.am .tk.b{background:var(--risk-soft);color:var(--risk)}.am .tk.g{background:var(--pri-soft);color:var(--pri-ink)}
+.am .nw{display:block;color:var(--tx2);text-decoration:none;margin-top:2px}
+.sd-yn{margin:12px 0 0;border-radius:14px;background:var(--sf2);padding:10px 12px}
+.sd-yn .yr{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:13px}
+.sd-yn .yr:first-of-type{border-top:0}
+.sd-yn .yr small{display:block;color:var(--tx3);font-size:11.5px}.sd-yn .yr small.u{color:var(--up)}.sd-yn .yr small.d{color:var(--dn)}
+.sd-yn .yr b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .sd-tabs{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none}
 .sd-tabs button{flex:1 0 auto;height:42px;border-radius:13px;border:0;background:var(--sf2);font-weight:800;font-size:14px;color:var(--tx2);padding:0 12px}
 .sd-tabs button.on{background:var(--pri-soft);color:var(--pri-ink);box-shadow:inset 0 0 0 1.5px var(--pri)}
@@ -1082,6 +1094,57 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     return `<div class="card"><h2>Tín hiệu ngắn hạn <span class="n">giá đến ${esc(dm(td.d) || '–')}</span><button class="lk" data-emi="q">Giải thích ›</button></h2>${h}
       ${d ? `<details class="mo"><summary>Chi tiết: biểu đồ 30 phiên, xác suất theo trạng thái, xu hướng tháng ▾</summary>${d}</details>` : ''}</div>`;
   }
+  /* đợt 63 (v32) – NÊN LÀM GÌ theo giá & khối lượng: máy tính tính sẵn (bctc/breakout.board → snapshot.pv): mã đang có + mã có hành động kèm lý do;
+     ô tìm trả lời cho mọi mã máy tính có giá (mã không có trong danh sách chính = "theo dõi – chưa mua"). Bấm một dòng để mở màn chi tiết mã. */
+  let PVQ = '', PVALL = false;
+  function pvRows(pv) {
+    const q = PVQ.trim().toUpperCase(), R = pv.rows || [];
+    const one = (t, l, tn, w, qty, c, ch) => `<button class="op" data-open="${esc(t)}"><div><span class="tk" style="display:inline-flex">${esc(t)}</span> <span class="tag ${tn === 'mid' ? '' : tn}">${esc(l)}</span>${qty ? ` <span class="nm" style="display:inline">đang có ${NF(0).format(qty)}</span>` : ''}</div>
+        <div class="r2 num">${px(c)}<small class="${ud(ch)}">${fm(ch)}</small></div><div class="a">${esc(w)}</div></button>`;
+    const main = r => one(r.t, r.l, r.tn, r.w, r.q, r.c, r.ch);
+    if (q) {
+      const A = R.filter(r => r.t.startsWith(q)).map(main);
+      const B = (pv.oth || []).filter(x => x[0].startsWith(q)).slice(0, 12).map(x => { const y = quote(x[0]); return one(x[0], 'Theo dõi – chưa mua', 'mid', x[1] ? `Phiên "${x[1]}" – lịch sử không khác mua ngẫu nhiên, chưa phải lý do để mua.` : 'Phiên mới nhất không có tín hiệu cung – cầu rõ.', 0, y.price, pctOf(y)); });
+      return A.concat(B).join('') || `<p class="muted" style="margin:6px 0">Máy tính chưa có giá của mã "${esc(q)}".</p>`;
+    }
+    const show = PVALL ? R : R.slice(0, 6);
+    return (show.map(main).join('') || '<p class="muted" style="margin:6px 0">Hôm nay chưa mã nào có hành động – gõ mã vào ô tìm để xem từng mã.</p>')
+      + (R.length > 6 ? `<button class="btn ghost" data-pvall="1" style="width:100%;height:38px;margin-top:8px;font-size:13.5px">${PVALL ? 'Thu gọn ▴' : `Xem thêm ${R.length - 6} mã ▾`}</button>` : '');
+  }
+  function pvCard(pv) {
+    if (!pv || !((pv.rows || []).length || (pv.oth || []).length)) return '';
+    return `<div class="card"><h2>Nên làm gì <span class="n">giá &amp; khối lượng · phiên ${dm(pv.d)}</span></h2>
+      ${pv.reg ? `<p class="muted" style="margin:0 0 8px">Thị trường: <b>${esc(pv.reg)}</b></p>` : ''}
+      <input id="pvq" placeholder="🔍 Tìm mã: nên mua hay bán?" value="${esc(PVQ)}" autocomplete="off" autocapitalize="characters" style="width:100%;height:42px;border:1px solid var(--bd2);border-radius:12px;background:var(--sf);padding:0 13px;font-size:16px;font-weight:700;margin-bottom:6px">
+      <div id="pvl">${pvRows(pv)}</div>
+      <p class="muted" style="margin:8px 0 0">Hành động ngắn hạn theo giá – khối lượng và danh mục đang có (mua mới · mua gia tăng · nắm giữ · bán một phần · bán · tránh). Có nên sở hữu doanh nghiệp hay không: xem kết luận trong màn chi tiết mã. Để tham khảo, không phải khuyến nghị.</p></div>`;
+  }
+  /* đợt 65 (02/12/2026): thẻ "SÁNG NAY" – đọc trong 30 giây: thế giới đêm qua · danh mục & VN-Index · việc cần làm (câu chốt theo mã) ·
+     tin 48 giờ nhắc mã của tôi · sự kiện quyền 7 ngày. Ghép từ ảnh chụp sẵn có (bản tin 07:45 / 15:45 của máy tính, kl, news, cal) – không gọi thêm mạng. */
+  function amCard(s, vn, T) {
+    const mk = s.mk || {}, rows = (mk.wd || []).concat(mk.cm || []), by = {};
+    rows.forEach(r => { by[r.id] = r; });
+    const one = id => { const r = by[id]; if (!r || !isN(r.v)) return ''; const c = r.lv ? (isN(r.d1) ? (r.d1 >= 0 ? '+' : '−') + n2.format(Math.abs(r.d1)) : '–') : fm(r.d1, 1);
+      return `<span style="white-space:nowrap">${esc(r.n)} <b class="${ud(r.d1)}">${c}</b></span>`; };
+    const wl = ['SPX', 'NDX', 'BRENT', 'GOLD', 'DXY', 'US10Y'].map(one).filter(Boolean).join(' · ');
+    const K = s.kl || {}, cut = [], buy = [];
+    Object.keys(K).forEach(t => { const k = K[t]; if (!k) return; if (k.ft === 'bad' || k.ft === 'warn') cut.push([t, k]); else if (k.ft === 'good') buy.push([t, k]); });
+    const tkb = (t, k, c) => `<button class="tk ${c}" data-open="${esc(t)}" title="${esc(k.f)}">${esc(t)}</button>`;
+    const now = Date.now() / 1000, nw = (s.news || []).filter(n => now - (n.ts || 0) <= 48 * 3600);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, today = iso(new Date()), wk = iso(new Date(Date.now() + 7 * 864e5));
+    const cal = (mk.cal || []).filter(c => c.ex >= today && c.ex <= wk);
+    const hr = new Date().getHours(), bt = mk.bts ? new Date(mk.bts * 1000) : null;
+    const L = [];
+    if (wl) L.push(['Thế giới', wl]);
+    L.push(['Danh mục', `<b class="${ud(T.day_pct)}">${fm(T.day_pct, 2)}</b> ${T.live ? 'theo giá vừa lấy' : 'phiên ' + dm((s.sum || {}).last)}${vn && isN(vn.pct) ? ` · VN-Index <b class="${ud(vn.pct)}">${fm(vn.pct, 2)}</b>` : ''}${isN((s.sum || {}).ytd_p) ? ` · từ đầu năm ${fm(s.sum.ytd_p, 1)}` : ''}`]);
+    if (cut.length || buy.length) L.push(['Việc cần làm', (cut.length ? `Giảm / không mua thêm: ${cut.map(([t, k]) => tkb(t, k, k.ft === 'bad' ? 'b' : 'w')).join(' ')}` : '') + (cut.length && buy.length ? '<br>' : '')
+      + (buy.length ? `Đạt điều kiện mua: ${buy.map(([t, k]) => tkb(t, k, 'g')).join(' ')}` : '')]);
+    L.push(['Tin mã của tôi', nw.length ? `<b>${nw.length} tin</b> trong 48 giờ${nw.slice(0, 2).map(n => `<a class="nw" href="${esc(n.lk || '#')}" target="_blank" rel="noopener">${(n.t || []).map(t => `<b>${esc(t)}</b>`).join(' ')} ${esc(n.ti)}</a>`).join('')}` : '<span class="muted">Không có tin mới nhắc tới mã của bạn.</span>']);
+    if (cal.length) L.push(['Tuần này', cal.slice(0, 4).map(c => `<b>${dm(c.ex)}</b> <button class="tk" data-open="${esc(c.t)}">${esc(c.t)}</button> ${esc(c.txt)}`).join('<br>')]);
+    return `<div class="card am"><h2>${hr < 12 ? 'Sáng nay' : 'Chiều nay'}${bt ? ` <span class="tag">bản tin ${String(bt.getHours()).padStart(2, '0')}:${String(bt.getMinutes()).padStart(2, '0')} ${String(bt.getDate()).padStart(2, '0')}/${String(bt.getMonth() + 1).padStart(2, '0')}</span>` : ''}</h2>
+      ${L.map(([k, v]) => `<div class="ln"><span>${k}</span><div>${v}</div></div>`).join('')}
+      <p class="muted" style="margin:6px 0 0;font-size:12px">Máy tính tự ghép bản tin 07:45 và 15:45; "việc cần làm" lấy từ câu chốt theo mã – để tham khảo, không phải khuyến nghị.</p></div>`;
+  }
   function renderHome() {
     const s = SNAP, el = $('#p-home');
     if (!s) { el.innerHTML = '<div class="card empty">Chưa có dữ liệu.</div>'; return; }
@@ -1139,7 +1202,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     const td = sm && sm.td;
     const sim = td ? simCard(td) : '';
     const opsC = opsCard(s.ops);                                     // 21/11: số liệu kinh doanh theo tháng
-    el.innerHTML = mkt + pfc + todo + gdCard(s.gd) + sim + opp + opsC + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
+    el.innerHTML = amCard(s, vn, T) + mkt + pfc + todo + pvCard(s.pv) + gdCard(s.gd) + sim + opp + opsC + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
       + `<p class="muted" style="margin:6px 4px 10px">Máy tính tính lúc ${dmhm(s.ts)}${mk.bts ? ' · bản tin thị trường ' + dmhm(mk.bts) : ''}${LIVE_OK ? ' · giá mã lấy trực tiếp lúc ' + hm(QTS) : ''}. <button class="lk" id="bSync3" style="border:0;background:none;color:var(--pri-ink);font-weight:800;padding:0">⟳ Tải lại</button></p>`;
     const qc = el.querySelector('#qBr');                 // chạm / rê trên biểu đồ độ rộng → hiện ngày và giá trị của cột đó (vùng chạm = cả cột, không chỉ thanh)
     if (qc && td) { const Hq = td.hist || [], Dq = td.hd || [], cap = el.querySelector('#qCap');
@@ -1639,12 +1702,24 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       <div class="sd-tb"><button data-sdct>${SD.ct === 'area' ? '▥ Nến' : '〰 Đường'}</button><button data-sdim class="${SD.im ? 'on' : ''}">ƒx Chỉ báo (${SD.inds.length})</button><button data-sddr class="${SD.dr ? 'on' : ''}">✎ Vẽ</button><button data-sdfull>⤢ Toàn màn hình</button></div>
       <div class="sd-im" id="sdIm" ${SD.im ? '' : 'hidden'}></div>
       <div class="sd-dr" id="sdDr" ${SD.dr ? '' : 'hidden'}></div><div class="sd-hint" id="sdHint"></div>
-      <div id="sdPr"></div><div id="sdKl"></div>
+      <div id="sdPr"></div><div id="sdKl"></div><div id="sdYn"></div>
       <div class="sd-tabs" role="tablist">${[['ob', 'Sổ lệnh'], ['ff', 'Nước ngoài'], ['sg', 'Tín hiệu'], ['in', 'Thông tin']].map(([k, l]) => `<button role="tab" data-sdtab="${k}" class="${SD.tab === k ? 'on' : ''}" aria-selected="${SD.tab === k}">${l}</button>`).join('')}</div>
       <div id="sdTab"></div></div>`;
     $('#sdAct').innerHTML = actions(t, false) || '';
     SD.cv = $('#sdCh .cv');
-    sdHead(); sdTools(); sdKl();
+    sdHead(); sdTools(); sdKl(); sdYn();
+  }
+  // đợt 65: "Yếu tố ngành" – số liệu ngành gắn với mã (Trạm dữ liệu trên máy tính: app tự đọc nguồn gốc / kho FinSuccess)
+  function sdYn() {
+    const el = $('#sdYn'); if (!el || !SD) return;
+    const R = (S().yn || []).filter(r => (r.w || []).includes(SD.t));
+    if (!R.length) { el.innerHTML = ''; return; }
+    const per = p => (/^\d{4}-\d{2}$/.test(String(p || '')) ? 'T' + (+String(p).slice(5)) + '/' + String(p).slice(0, 4) : dm(p));
+    const val = r => (isN(r.v) ? NF(Math.abs(r.v) >= 1000 ? 0 : Math.abs(r.v) >= 100 ? 1 : 2).format(r.v) : '–');
+    const chg = r => (!isN(r.c) ? '' : r.k === 'diff' ? (r.c >= 0 ? '+' : '−') + n2.format(Math.abs(r.c)) + ' điểm' : fm(r.c, 1));
+    el.innerHTML = `<div class="sd-yn"><span class="muted" style="font-size:12px">Yếu tố ngành của ${esc(SD.t)}</span>
+      ${R.slice(0, 6).map(r => `<div class="yr"><div style="min-width:0">${esc(r.n)}<small>${per(r.p)} · ${esc(r.s || '')}</small></div><b>${val(r)} <small style="display:inline">${esc(r.u || '')}</small><small class="${ud(r.c)}" style="text-align:right">${chg(r)}</small></b>${spark(r.sp, r.c, 70, 24)}</div>`).join('')}
+      <p class="muted" style="margin:6px 0 0;font-size:11.5px">So với kỳ trước trong chuỗi. Chỉ là đầu vào / đầu ra gắn với doanh nghiệp, không phải nhận định mua bán.</p></div>`;
   }
   // đợt 55: "Kết luận theo mã" – cùng một câu chốt với máy tính (pm/ketluan.py, gửi kèm ảnh chụp): Danh mục > Doanh nghiệp > Kỹ thuật
   function sdKl() {
@@ -1900,6 +1975,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     if (d.rm) { const t = d.rm; stamp(t); WATCH.tickers = WATCH.tickers.filter(x => x !== t); delete WATCH.notes[t]; delete WATCH.targets[t]; delete WATCH.mt[t]; WATCH.gone[t] = now(); OPENROW = ''; changed('watch'); rerender(); flash(`Đã bỏ ${t} khỏi Theo dõi.`, false, 2500); return; }
     if (d.recrm) { RECENT = RECENT.filter(x => x !== d.recrm); LS.set('recent', RECENT); OPENROW = ''; rerender(); return; }
     if (d.opv) { OPV = d.opv; LS.set('opv', OPV); renderHome(); liveSoon(); return; }
+    if (d.pvall) { PVALL = !PVALL; const L = $('#pvl'); if (L) L.innerHTML = pvRows(S().pv || {}); return; }
     if (d.nv) { NV = d.nv; LS.set('nview', NV); renderNews(); return; }
     if (d.cancel) { cancelOp(d.cancel); return; }
     if (d.ty) { SHEET.ty = d.ty; renderSheet(); return; }
@@ -1931,6 +2007,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   window.addEventListener('popstate', () => { if (SHEET) hideSheet(); else if (SD) hideStock(); });
   $('#pane').addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.f === 't') setTimeout(() => { const b = $('#tsug'); if (b) b.hidden = true; }, 200); });
   $('#pane').addEventListener('change', e => { const s = e.target.closest('[data-tysel]'); if (s && s.value) { SHEET.ty = s.value; renderSheet(); } });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'pvq') { PVQ = e.target.value; const L = $('#pvl'); if (L) L.innerHTML = pvRows(S().pv || {}); } });   // đợt 63: ô tìm của thẻ "Nên làm gì" – chỉ vẽ lại danh sách, không mất con trỏ
   $('#pane').addEventListener('input', e => {
     const el = e.target, k = el.dataset.f;
     if (!SHEET || SHEET.k !== 'tx' || !k) return;
