@@ -154,6 +154,16 @@ a{color:var(--pri-ink)}
 .rule span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--tx);font-size:12px;font-weight:800;margin-right:6px}
 .muted{color:var(--tx3);font-size:12.5px}
 .empty{padding:28px 16px;text-align:center;color:var(--tx2)}
+.gq{position:sticky;top:0;z-index:30;margin:0 -2px 10px;padding:6px 2px;background:var(--page)}
+.gq form{position:relative;display:flex;gap:8px}.gq input{flex:1;min-width:0;height:44px;border-radius:14px;border:1px solid var(--bd2);background:var(--sf);color:var(--tx);font:inherit;font-size:15px;padding:0 14px 0 38px}
+.gq form::before{content:"";position:absolute;left:13px;top:14px;width:11px;height:11px;border:2px solid var(--tx3);border-radius:50%}.gq form::after{content:"";position:absolute;left:25px;top:27px;width:7px;height:2px;background:var(--tx3);transform:rotate(45deg);border-radius:2px}
+.gq .sug{top:50px}
+#ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;z-index:58;transform:translate(-50%,-70px);padding:7px 14px;border-radius:999px;background:var(--sf);border:1px solid var(--bd2);box-shadow:0 6px 18px rgba(0,0,0,.16);font-size:13px;font-weight:800;color:var(--tx2);pointer-events:none;white-space:nowrap}
+#ptr.go{color:var(--up)}#ptr.busy{transform:translate(-50%,0);transition:transform .2s}
+.sd-al{margin:8px 0 2px}.sd-al>button{height:40px;padding:0 13px;border-radius:12px;border:1px solid var(--bd2);background:var(--sf);color:var(--tx2);font:inherit;font-weight:800;font-size:13.5px}.sd-al>button.on{border-color:var(--brand-line);background:var(--brand-soft);color:var(--tx)}
+.sd-al form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding:10px;border:1px solid var(--bd);border-radius:14px;background:var(--sf)}.sd-al label{font-size:12.5px;font-weight:800;color:var(--tx3)}
+.sd-al input{width:100%;box-sizing:border-box;height:42px;margin-top:3px;border-radius:11px;border:1px solid var(--bd2);background:var(--page);color:var(--tx);font:inherit;font-size:15px;padding:0 10px}.sd-al .ac{grid-column:1/-1;display:flex;gap:8px}.sd-al .ac button{flex:1;height:42px}.sd-al p{grid-column:1/-1;margin:0;font-size:12px;color:var(--tx3)}
+body.lock #msg{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:70}body.lock #msg .msg{box-shadow:0 8px 24px rgba(0,0,0,.25);background:var(--sf);border:1px solid var(--bd2);color:var(--tx)}body.lock #msg .msg.bad{color:var(--dn)}
 .msg{margin:0 0 10px;padding:10px 13px;border-radius:13px;background:var(--pri-soft);color:var(--pri-ink);font-size:13.5px;font-weight:650}
 .msg.bad{background:var(--risk-soft);color:var(--risk)}
 .set label{display:block;font-size:13px;font-weight:800;color:var(--tx2);margin:12px 0 4px}
@@ -322,7 +332,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
 .sd-ch .fx{position:absolute;right:8px;top:8px;z-index:6;width:36px;height:36px;border-radius:10px;border:1px solid var(--bd2);background:var(--sf);font-weight:900}
 .sd-ch:not(.full) .fx{display:none}
 .sd-tb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 2px}
-.sd-tb button{flex:none;height:36px;padding:0 12px;border-radius:11px;border:1px solid var(--bd2);background:var(--sf);font-weight:800;font-size:13px;color:var(--tx2)}
+.sd-tb button{flex:1 0 auto;height:40px;padding:0 8px;white-space:nowrap;border-radius:11px;border:1px solid var(--bd2);background:var(--sf);font-weight:800;font-size:13px;color:var(--tx2)}
 .sd-tb button.on{border-color:var(--pri);color:var(--pri-ink);background:var(--pri-soft)}
 .sd-dr{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 0 0}
 .sd-dr[hidden]{display:none}
@@ -397,6 +407,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
 <body>
 <div class="wrap">
   <div class="hd"><button class="emi" id="emi" aria-label="Emilya"><span><img src="emilya.webp" alt="" width="62" height="62"></span><i id="emiFx"></i></button><div class="say" id="say">Đang mở sổ…</div></div>
+  <div class="gq" id="gq"><form id="gqF" autocomplete="off" role="search"><input type="search" id="gqI" maxlength="40" placeholder="Tra mã hoặc tên công ty…" aria-label="Tra mã cổ phiếu" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><div class="sug" id="gqS" hidden></div></form></div>
   <div id="msg"></div>
   <div id="syn"></div>
 
@@ -415,6 +426,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   <section id="p-me" hidden></section>
   <section id="p-setup" hidden></section>
 </div>
+<div id="ptr" aria-hidden="true">↓ Kéo để làm mới</div>
 <nav class="tabs" id="tabs" aria-label="Chuyển mục">
   <button data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.6V19.5h11.6V9.6"/><path d="M10 19.5v-5h4v5"/></svg>Hôm nay<sup id="todoN" hidden></sup></button>
   <button data-p="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.2" height="6" rx="1"/><rect x="10.4" y="7" width="3.2" height="10" rx="1"/><rect x="15.3" y="13" width="3.2" height="4" rx="1"/></svg>Bảng giá</button>
@@ -451,7 +463,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const rid = p => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 7);
   const LS = { get(k, d) { try { const v = localStorage.getItem('qm-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('qm-' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }, del(k) { try { localStorage.removeItem('qm-' + k); } catch (e) { /* bỏ qua */ } } };
-  const APPV = 'bản 30/11 v15';
+  const APPV = 'bản 03/12 v17';
   const RECENT_MAX = 10;              // Tra mã: chỉ giữ 10 mã tra gần nhất
   const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // xem thử trên máy tính: đọc thẳng app, không cần Gist
   const th = LS.get('theme', '') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -681,6 +693,27 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   };
   SOURCES.vcid.idx = SOURCES.vci.idx;
   /* chỉ hỏi giá các mã đang hiện trên màn hình + mã đang giữ (để số tổng luôn đúng) */
+  /* Đợt 85 (03/12/2026) – CẢNH BÁO GIÁ tự đặt: mỗi mã một ngưỡng TRÊN (giá ≥) và / hoặc DƯỚI (giá ≤), lưu trên điện thoại này (không đồng bộ).
+   * Trang là tệp tĩnh, không có máy chủ đẩy thông báo → chỉ báo được KHI TRANG ĐANG MỞ (kể cả đang ở tab khác của trang): dòng nhắc trên cùng + rung
+   * + thông báo hệ thống nếu đã cho phép. Mỗi ngưỡng báo một lần mỗi ngày; chạm rồi vẫn giữ ngưỡng (hiện ở "Cần để ý") tới khi người dùng xoá. Không phải lệnh mua bán. */
+  let ALR = LS.get('alerts', {}) || {};
+  function alertSet(t, hi, lo) { if (!isN(hi) && !isN(lo)) delete ALR[t]; else ALR[t] = { hi: isN(hi) ? hi : null, lo: isN(lo) ? lo : null }; LS.set('alerts', ALR); }
+  function alertCheck() {
+    const day = todayVN(); let ch = false;
+    for (const [t, a] of Object.entries(ALR)) {
+      const p = quote(t).price; if (!isN(p)) continue;
+      for (const [k, f, ok, w] of [['hi', 'fh', isN(a.hi) && p >= a.hi, '≥'], ['lo', 'fl', isN(a.lo) && p <= a.lo, '≤']]) {
+        if (!ok || a[f] === day) continue;
+        a[f] = day; ch = true;
+        const txt = `🔔 ${t} ${px(p)} – đã ${w} ngưỡng ${px(a[k])}`;
+        flash(txt, k === 'lo', 12000);
+        try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { /* bỏ qua */ }
+        try { if (window.Notification && Notification.permission === 'granted') new Notification('Emilya – cảnh báo giá', { body: txt.replace('🔔 ', ''), tag: 'al-' + t + k }); } catch (e) { /* bỏ qua */ }
+      }
+    }
+    if (ch) LS.set('alerts', ALR);
+    return ch;
+  }
   function need() {
     const h = held(), w = wl(), set = new Set(h);
     const add = L => L.forEach(t => set.add(t));
@@ -688,6 +721,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     else if (PAGE === 'board') add(VIEW === 'watch' ? w : VIEW === 'find' ? RECENT : []);
     if (SHEET && SHEET.t) set.add(SHEET.t);
     if (SD && SD.t && !isIx(SD.t)) set.add(SD.t);
+    for (const t of Object.keys(ALR)) if (isN(ALR[t].hi) || isN(ALR[t].lo)) set.add(t);      // đợt 85: mã có đặt cảnh báo giá luôn được lấy giá
     return [...set];
   }
   let liveT = null, liveBusy = false, liveBad = 0, idxBad = 0;
@@ -754,6 +788,8 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     const x = o.txn || {};
     return (o.edit ? 'Sửa: ' : '') + (TY[x.type] || x.type) + (x.ticker ? ' ' + x.ticker : '') + (x.qty ? ' ' + n0.format(x.qty) + ' cp' : '') + (x.price ? ' × ' + px(x.price) : '') + (x.amount ? ' ' + money(x.amount).replace('+', '') : '');
   }
+  /* đợt 84: lớp hiệu ứng (cuối tệp) hỏi VN-Index đang xanh hay đỏ – chỉ trả số điện thoại tự lấy / máy tính đẩy lên, không có thì null (không tô màu) */
+  window.__mfx = () => { try { const l = IDXL.VNINDEX, a = (S().idx || []).find(x => x.id === 'VNINDEX'); return { pct: l && isN(l.pct) ? l.pct : a && isN(a.pct) ? a.pct : null, live: session().live }; } catch (e) { return { pct: null, live: false }; } };
   function idxRow(id) {
     const a = (S().idx || []).find(x => x.id === id) || {}, l = IDXL[id], b = ((MK().vn || []).find(x => x.id === id || (id === 'HNXINDEX' && x.id === 'HNXINDEX')) || {});
     if (!a.id && !l && !b.id) return null;
@@ -840,6 +876,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     else if (PAGE === 'pf' && !$('#p-pf :focus')) renderPf();
     if (SHEET && SHEET.k === 't' && keys.includes(SHEET.t) && !$('#pane :focus')) renderSheet();
     if (SD && keys.includes(SD.t)) { sdHead(); sdLive(); if (SD.tab === 'ob' && !$('#sd :focus')) sdTab(); }
+    try { if (alertCheck() && PAGE === 'home') renderHome(); } catch (e) { /* bỏ qua */ }
     head();
   }
 
@@ -898,6 +935,9 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
         else if (x.price / tg - 1 <= 0.03) add(0.75, '◎', 'info', t, `${t} cách giá chờ mua ${fm(x.price / tg - 1)}`, `Giá hiện ${px(x.price)} · chờ ${px(tg)}`);
       }
     }
+    for (const [t, a] of Object.entries(ALR)) { const x = quote(t), dy = todayVN();          // đợt 85: cảnh báo giá tự đặt đã chạm hôm nay
+      if (a.fh === dy && isN(a.hi)) add(0.99, '🔔', 'good', t, `${t} đã lên tới ngưỡng ${px(a.hi)}`, `Giá hiện ${px(x.price)} · cảnh báo bạn tự đặt`);
+      if (a.fl === dy && isN(a.lo)) add(0.99, '🔔', 'bad', t, `${t} đã xuống tới ngưỡng ${px(a.lo)}`, `Giá hiện ${px(x.price)} · cảnh báo bạn tự đặt`); }
     for (const a of s.alerts || []) add(0.88, '!', 'bad', (a.t || [])[0], `${(a.t || []).join(', ')} · ${a.cat || 'tin cần đọc'}`, a.ti);
     for (const r of op.rev || []) add(0.85 + (r.w || 0), '!', 'bad', r.t, `Xem lại luận điểm ${r.t}${isN(r.w) ? ` · ${n1.format(r.w * 100)}% danh mục` : ''}`, [r.nm, r.trip].filter(Boolean).join(' · '));
     for (const p of mk.tp || []) if (p.act === 'sell') add(0.83, '↓', p.tone === 'good' ? 'good' : 'bad', p.t, `Lệnh trading ${p.t}: ${p.tone === 'good' ? 'chốt lời' : 'đóng lệnh'}`, p.txt);
@@ -1170,10 +1210,10 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       ${H.length ? `<div class="two" style="margin-top:10px"><div><h3>Tăng tốt nhất</h3>${H.slice(0, 3).filter(x => x.p > 0).map(x => `<button class="kv" data-open="${x.t}"><span>${x.t}</span><b class="u">${fm(x.p)}</b></button>`).join('') || '<div class="kv"><span>–</span></div>'}</div>
         <div><h3>Giảm nhiều nhất</h3>${H.slice(-3).reverse().filter(x => x.p < 0).map(x => `<button class="kv" data-open="${x.t}"><span>${x.t}</span><b class="d">${fm(x.p)}</b></button>`).join('') || '<div class="kv"><span>–</span></div>'}</div></div>` : ''}
       ${V.n ? `<p class="muted" style="margin:8px 0 0">⏳ Đã tính tạm ${V.n} lệnh đang chờ máy tính ghi sổ.</p>` : ''}</div>`;
-    const L = todoList(), nr = L.filter(x => x.tone === 'bad').length, show = TODO_ALL ? L : L.slice(0, 6);
+    const L = todoList(), nr = L.filter(x => x.tone === 'bad').length, nTop = L.filter(x => x.p >= 0.85).length, CAP = nTop ? 3 : 6, show = TODO_ALL ? L : L.slice(0, CAP);   // đợt 85: có việc quan trọng → thẻ lên ĐẦU trang, gọn 3 dòng
     const todo = `<div class="card"><h2>Cần để ý ${L.length ? `<span class="n${nr ? ' bad' : ''}">${nr ? nr + ' cảnh báo' : L.length}</span>` : ''}</h2>
       ${L.length ? show.map(x => `<button class="it" ${x.t ? `data-open="${esc(x.t)}"` : ''}><span class="ic ${x.tone}">${x.ic}</span><div><b>${esc(x.title)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div></button>`).join('')
-        + (L.length > 6 ? `<button class="btn ghost" id="bTodo" style="width:100%;height:38px;margin-top:8px;font-size:13.5px">${TODO_ALL ? 'Thu gọn ▴' : `Xem thêm ${L.length - 6} việc ▾`}</button>` : '')
+        + (L.length > CAP ? `<button class="btn ghost" id="bTodo" style="width:100%;height:40px;margin-top:8px;font-size:13.5px">${TODO_ALL ? 'Thu gọn ▴' : `Xem thêm ${L.length - CAP} việc ▾`}</button>` : '')
         : '<p class="muted" style="margin:0">Không có gì bất thường: chưa mã nào biến động mạnh, chạm giá chờ mua hay có cảnh báo luận điểm.</p>'}</div>`;
     const nWait = w.tickers.filter(t => isN((w.targets || {})[t])).length + (op.wait || []).length;
     const opp = `<div class="card"><h2>Cơ hội</h2><div class="seg sm"><button data-opv="inv" class="${OPV === 'inv' ? 'on' : ''}">Đầu tư ${(op.inv || []).length}</button><button data-opv="trade" class="${OPV === 'trade' ? 'on' : ''}">Giao dịch ${(mk.trade || []).length}</button><button data-opv="wait" class="${OPV === 'wait' ? 'on' : ''}">Chờ giá ${nWait}</button></div>
@@ -1202,7 +1242,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     const td = sm && sm.td;
     const sim = td ? simCard(td) : '';
     const opsC = opsCard(s.ops);                                     // 21/11: số liệu kinh doanh theo tháng
-    el.innerHTML = amCard(s, vn, T) + mkt + pfc + todo + pvCard(s.pv) + gdCard(s.gd) + sim + opp + opsC + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
+    el.innerHTML = (nTop ? todo : '') + amCard(s, vn, T) + mkt + pfc + (nTop ? '' : todo) + pvCard(s.pv) + gdCard(s.gd) + sim + opp + opsC + cknCard(s.ckn) + seaCard(s.sea) + movers + csw + world
       + `<p class="muted" style="margin:6px 4px 10px">Máy tính tính lúc ${dmhm(s.ts)}${mk.bts ? ' · bản tin thị trường ' + dmhm(mk.bts) : ''}${LIVE_OK ? ' · giá mã lấy trực tiếp lúc ' + hm(QTS) : ''}. <button class="lk" id="bSync3" style="border:0;background:none;color:var(--pri-ink);font-weight:800;padding:0">⟳ Tải lại</button></p>`;
     const qc = el.querySelector('#qBr');                 // chạm / rê trên biểu đồ độ rộng → hiện ngày và giá trị của cột đó (vùng chạm = cả cột, không chỉ thanh)
     if (qc && td) { const Hq = td.hist || [], Dq = td.hd || [], cap = el.querySelector('#qCap');
@@ -1398,8 +1438,10 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="bSync" style="flex:1">⟳ Tải lại</button>${DIRTY ? '<button class="btn ghost" id="bPush" style="flex:1">Gửi lại thay đổi</button>' : ''}<button class="btn ghost" id="bTheme" style="flex:1">${document.documentElement.dataset.theme === 'dark' ? 'Nền sáng' : 'Nền tối'}</button></div>
         ${LOCAL && !CFG ? '<p class="muted" style="margin:10px 0 0">Đây là bản xem thử trên máy tính (đọc / ghi thẳng vào app). Trên điện thoại trang đi qua Gist.</p>' : '<button class="btn risk" id="bOut" style="width:100%;margin-top:8px">Xóa dữ liệu khỏi điện thoại này</button>'}</div>
       ${CFG && !canWrite() ? `<div class="card set"><h2>Bật quyền sửa (thêm mã, nhập lệnh)</h2><p style="margin:0;color:var(--tx2)">Cách 1: trên máy tính tick «Cho phép điện thoại sửa» rồi lấy lại đường dẫn cài đặt, mở trên điện thoại. Cách 2: dán mã truy cập GitHub (quyền Gist) – mã chỉ lưu trong điện thoại này, không gửi đi đâu ngoài github.com.</p><label for="tkIn">Mã truy cập GitHub</label><input id="tkIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="bTok">Bật quyền sửa</button></div>` : ''}
+      <div class="card" id="mfxBox"></div>
       <div class="card"><h2>7 nguyên tắc của mình</h2>${RULES.map((r, i) => `<div class="rule"><span>${i + 1}</span><b>${r[0]}.</b> ${r[1]}</div>`).join('')}</div>
       <p class="muted" style="margin:0 4px">[${APPV}] Emilya chỉ hiển thị số liệu app đã tính – không phải lời khuyên mua bán.</p>`;
+    if (window.MFX) window.MFX.fill();
   }
   function renderSetup(err) {
     $('#p-setup').innerHTML = `<div class="card set"><h2>Cài đặt lần đầu</h2>
@@ -1639,18 +1681,43 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     try { const j = await jget(`${VNDF}foreigns?q=code:${t}&sort=tradingDate&size=20`, 9000); return (j.data || []).map(x => ({ d: x.tradingDate, bv: x.buyVol, sv: x.sellVol, bval: x.buyVal, sval: x.sellVal, net: x.netVal, room: x.currentRoom, troom: x.totalRoom })); }
     catch (e) { return null; }
   }
-  async function sdTape(t) {
-    const out = [];
+  /* Đợt 84 (03/12/2026) – khớp lệnh trên điện thoại chậm. Nguyên nhân: (1) chờ tải xong 12 năm nến ngày mới bắt đầu tải khớp lệnh;
+   * (2) tải TUẦN TỰ tới 8 trang × 5.000 lệnh rồi mới hiện; (3) trong phiên cứ 20 giây lại tải lại TOÀN BỘ lệnh của ngày (mã thanh khoản lớn = vài MB / lượt).
+   * Nay: tải song song với nến; lượt đầu lấy 300 lệnh mới nhất để hiện NGAY, phần còn lại tải song song ở nền (để đủ "KL theo bước giá");
+   * các lượt sau chỉ lấy phần lệnh mới rồi ghép vào (khoá = giờ + KL luỹ kế + KL + giá). Ghép không đủ số lệnh nguồn báo thì tự tải lại đầy đủ – không đoán. */
+  const TAPE = {};                      // mã → { day, rows, keys:Set, total, full }
+  const tapeRow = x => [String(x.time || '').slice(0, 8), (x.last < 1000 ? x.last * 1000 : x.last), x.lastVol, x.side === 'PB' ? 'B' : x.side === 'PS' ? 'S' : '', x.accumulatedVol || 0, x.tradingDate];
+  const tapeKey = r => r[0] + '|' + r[4] + '|' + r[2] + '|' + r[1];
+  const tapeCmp = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[4] - b[4]);
+  async function tapePage(t, size, page) { const j = await jget(`${VNDF}stock_intraday_latest?q=code:${t}&size=${size}&page=${page}`, 15000); return { rows: (j.data || []).map(tapeRow), total: j.totalElements || 0 }; }
+  function tapeMerge(c, rows) { let n = 0; for (const r of rows) { const k = tapeKey(r); if (!c.keys.has(k)) { c.keys.add(k); c.rows.push(r); n++; } } if (n) c.rows.sort(tapeCmp); return n; }
+  const tapeOut = c => ({ trades: c.rows, src: 'VNDirect', day: c.rows.length ? c.rows[c.rows.length - 1][5] : null, n: Math.max(c.total, c.rows.length), part: !c.full });
+  async function tapeFull(t, c, total) {          // tải đủ cả phiên, các trang SONG SONG
+    const pages = Math.min(8, Math.max(1, Math.ceil(total / 5000)));
+    const rs = await Promise.all(Array.from({ length: pages }, (_, i) => tapePage(t, 5000, i + 1)));
+    const day = (rs[0].rows[0] || [])[5];
+    if (day && c.day && day !== c.day) { c.rows = []; c.keys = new Set(); }
+    c.day = day || c.day; for (const r of rs) tapeMerge(c, r.rows);
+    c.total = Math.max(...rs.map(r => r.total), 0); c.full = true; return c;
+  }
+  async function sdTape(t, onQuick) {
     try {
-      let total = null;
-      for (let page = 1; page <= 8; page++) {
-        const j = await jget(`${VNDF}stock_intraday_latest?q=code:${t}&size=5000&page=${page}`, 15000), d = j.data || [];
-        if (total == null) total = j.totalElements || 0;
-        for (const x of d) out.push([String(x.time || '').slice(0, 8), (x.last < 1000 ? x.last * 1000 : x.last), x.lastVol, x.side === 'PB' ? 'B' : x.side === 'PS' ? 'S' : '', x.accumulatedVol || 0, x.tradingDate]);
-        if (!d.length || out.length >= total || d.length < 5000) break;
-      }
-      if (out.length) { out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[4] - b[4])); return { trades: out, src: 'VNDirect', day: out[out.length - 1][5] }; }
+      let c = TAPE[t];
+      const p = await tapePage(t, 300, 1), day = (p.rows[0] || [])[5];
+      if (!p.rows.length) { delete TAPE[t]; throw new Error('trống'); }
+      if (!c || c.day !== day || p.total < c.total) c = TAPE[t] = { day, rows: [], keys: new Set(), total: 0, full: false };
+      const need = p.total - c.rows.length;
+      tapeMerge(c, p.rows); c.total = p.total;
+      if (c.full && c.rows.length >= p.total - 5) return tapeOut(c);          // chỉ có vài lệnh mới – đã ghép xong
+      if (c.full && need > 300 && need <= 4900) { const q = await tapePage(t, Math.min(5000, need + 100), 1); tapeMerge(c, q.rows); c.total = Math.max(c.total, q.total); if (c.rows.length >= c.total - 5) return tapeOut(c); }
+      if (p.total <= p.rows.length) { c.full = true; return tapeOut(c); }
+      /* hiện ngay 300 lệnh mới nhất trong lúc tải đủ – chỉ khi chúng đúng là lệnh mới nhất (đang trong phiên thì lệnh cuối không cũ quá 10 phút) */
+      if (onQuick && !c.full) { const last = c.rows[c.rows.length - 1][0], d = new Date(Date.now() + 7 * 3600e3), nowS = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60, ls = +last.slice(0, 2) * 3600 + +last.slice(3, 5) * 60;
+        if (!session().live || Math.abs(nowS - ls) <= 600 || nowS - ls > 5400) { try { onQuick(tapeOut(c)); } catch (e) { /* bỏ qua */ } } }
+      await tapeFull(t, c, p.total);
+      return tapeOut(c);
     } catch (e) { /* thử nguồn sau */ }
+    if (TAPE[t] && TAPE[t].rows.length) return tapeOut(TAPE[t]);              // mất mạng giữa chừng: giữ số đã có
     if (LOCAL) { try { const d = await jget('/api/tape/' + encodeURIComponent(t), 15000); if (d.ok) return { prof: d.profile, trades: (d.trades || []).slice().reverse().map(x => [x[0], x[1], x[2], x[3]]), src: d.src, day: d.day, n: d.n }; } catch (e) { /* bỏ qua */ } }
     return null;
   }
@@ -1663,22 +1730,30 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     $('#sd').hidden = false; $('#sdAct').hidden = false; document.body.classList.add('lock');
     if (!was) { try { history.pushState({ sd: 1 }, ''); } catch (e) { /* bỏ qua */ } }
     if (Array.isArray(RECENT) && !RECENT.includes(t) && !wl().includes(t) && !held().includes(t)) addRecent(t);
-    sdRender(); $('#sd').scrollTop = 0; liveSoon();
+    sdRender(); sdAlert(false); $('#sd').scrollTop = 0; liveSoon();
     sdLoad(t);
   }
   function hideStock() { if (!SD) return; if (SD.ch) { try { window.klinecharts.dispose(SD.cv); } catch (e) { /* bỏ qua */ } } clearInterval(SD.tm); SD = null; $('#sd').hidden = true; $('#sd').innerHTML = ''; $('#sdAct').hidden = true; if (!SHEET) document.body.classList.remove('lock'); }
   function closeStock() { if (history.state && history.state.sd) history.back(); else hideStock(); }
   async function sdLoad(t) {
+    /* đợt 84: khớp lệnh + khối ngoại tải SONG SONG với nến ngày (trước đây chờ nến xong mới bắt đầu) */
+    if (!isIx(t)) { sdForeign(t).then(f => { if (SD && SD.t === t) { SD.ff = f; if (SD.tab === 'ff' || SD.tab === 'sg') sdTab(); } }); sdTapeRefresh(); }
     const [dd, stt] = await Promise.all([sdDaily(t), isIx(t) ? Promise.resolve(null) : sdStats(t)]);
     if (!SD || SD.t !== t) return;
     SD.rows = dd.rows; SD.dsrc = dd.src; SD.derr = dd.err; SD.stats = stt;
     sdHead(); sdPeriods(); sdChart();
     sdTab();
-    if (!isIx(t)) { sdForeign(t).then(f => { if (SD && SD.t === t) { SD.ff = f; if (SD.tab === 'ff' || SD.tab === 'sg') sdTab(); } }); sdTapeRefresh(); }
     clearInterval(SD.tm);
     SD.tm = setInterval(() => { if (!SD || document.hidden || !session().live) return; sdTapeRefresh(); if (/^\d+$/.test(SD.tf)) { delete SD.intr[SD.tf]; sdChart(); } }, 20000);
   }
-  async function sdTapeRefresh() { const t = SD && SD.t; if (!t || isIx(t)) return; const tp = await sdTape(t); if (!SD || SD.t !== t) return; SD.tape = tp; if (SD.tab === 'ob') sdTab(); }
+  let TAPEBUSY = null;                  // một mã chỉ một lượt tải khớp lệnh tại một thời điểm (mạng chậm thì lượt 20 giây sau không chồng lên)
+  async function sdTapeRefresh() {
+    const t = SD && SD.t; if (!t || isIx(t) || TAPEBUSY === t) return;
+    TAPEBUSY = t;
+    try { const put = tp => { if (SD && SD.t === t && tp) { SD.tape = tp; if (SD.tab === 'ob') sdTab(); } };
+      const tp = await sdTape(t, put); if (tp || !(SD && SD.t === t && SD.tape)) { if (SD && SD.t === t) { SD.tape = tp; if (SD.tab === 'ob') sdTab(); } } }
+    finally { if (TAPEBUSY === t) TAPEBUSY = null; }
+  }
   /* ---- giá hiện tại: nguồn trực tiếp → thống kê VNDirect → nến cuối ---- */
   function sdQ() {
     const t = SD.t, q = Object.assign({}, quote(t)), s = SD.stats || {}, R = SD.rows || [];
@@ -1696,10 +1771,10 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   function sdRender() {
     const t = SD.t;
     $('#sd').innerHTML = `<div class="wrap"><div class="sd-top"><button class="bk" data-sdx aria-label="Quay lại">‹</button><h2>${esc(t)}<small id="sdNm"></small></h2></div>
-      <div id="sdHd"></div>
+      <div id="sdHd"></div><div class="sd-al" id="sdAl"></div>
       <div class="sd-tfs" role="group" aria-label="Khung nến">${SDTF.map(([k, l], i) => (i === 4 ? '<i></i>' : '') + `<button data-sdtf="${k}" class="${k === SD.tf ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="sd-ch" id="sdCh"><div class="cv"></div><div class="ms">Đang tải biểu đồ…</div><button class="fx" data-sdfull aria-label="Thu nhỏ">✕</button></div>
-      <div class="sd-tb"><button data-sdct>${SD.ct === 'area' ? '▥ Nến' : '〰 Đường'}</button><button data-sdim class="${SD.im ? 'on' : ''}">ƒx Chỉ báo (${SD.inds.length})</button><button data-sddr class="${SD.dr ? 'on' : ''}">✎ Vẽ</button><button data-sdfull>⤢ Toàn màn hình</button></div>
+      <div class="sd-tb"><button data-sdct>${SD.ct === 'area' ? '▥ Nến' : '〰 Đường'}</button><button data-sdim class="${SD.im ? 'on' : ''}">ƒx Chỉ báo (${SD.inds.length})</button><button data-sddr class="${SD.dr ? 'on' : ''}">✎ Vẽ</button><button data-sdfull aria-label="Toàn màn hình">⤢ Phóng to</button></div>
       <div class="sd-im" id="sdIm" ${SD.im ? '' : 'hidden'}></div>
       <div class="sd-dr" id="sdDr" ${SD.dr ? '' : 'hidden'}></div><div class="sd-hint" id="sdHint"></div>
       <div id="sdPr"></div><div id="sdKl"></div><div id="sdYn"></div>
@@ -1728,10 +1803,18 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     if (!k) { el.innerHTML = isIx(SD.t) ? '' : '<div class="sd-kl"><span class="muted" style="font-size:13px">Chưa có kết luận theo mã – chỉ tính cho mã đang giữ / theo dõi ở lần đồng bộ sau.</span></div>'; return; }
     const pv = r => (isN(r) ? n0.format(r * 100) + '%' : '–');
     el.innerHTML = `<div class="sd-kl"><span class="muted" style="font-size:12px">Kết luận theo mã</span><b class="f ${esc(k.ft)}">${esc(k.f)}</b>${k.fw ? `<div class="w">${esc(k.fw)}</div>` : ''}
-      <div class="g3"><span>Doanh nghiệp</span><em class="${esc(k.dn[1])}">${esc(k.dn[0])}</em><span>Kỹ thuật</span><em class="${esc(k.kt[1])}">${esc(k.kt[0])}</em><span>Với danh mục</span><em class="${esc(k.dm[1])}">${esc(k.dm[0])}</em>
+      <div class="g3"><span>Dài hạn · doanh nghiệp</span><em class="${esc(k.dn[1])}">${esc(k.dn[0])}</em><span>Ngắn hạn · kỹ thuật</span><em class="${esc(k.kt[1])}">${esc(k.kt[0])}</em><span>Với danh mục</span><em class="${esc(k.dm[1])}">${esc(k.dm[0])}</em>
         ${isN(k.pe) || isN(k.pb) ? `<span>Định giá 5 năm</span><em>P/E phân vị ${pv(k.pe)} · P/B ${pv(k.pb)}</em>` : ''}
         ${k.me ? `<span>Bạn ghi</span><em>${esc(k.me)}${isN(k.mt) ? ' · mục tiêu ' + P(k.mt) : ''}${k.mz ? ' · vùng mua ' + P(k.mz[0]) + '–' + P(k.mz[1]) : ''}</em>` : ''}</div>
       ${(k.diff || []).length ? `<details><summary>Vì sao các trang nói khác nhau?</summary><ul>${k.diff.map(x => `<li>${esc(x)}</li>`).join('')}</ul>Ưu tiên: Danh mục (bao nhiêu) > Doanh nghiệp (có nên sở hữu) > Kỹ thuật (lúc nào). Để tham khảo, không phải khuyến nghị.</details>` : ''}</div>`;
+  }
+  function sdAlert(open) {
+    const el = $('#sdAl'); if (!el || !SD) return; const t = SD.t;
+    if (isIx(t)) { el.innerHTML = ''; return; }
+    const a = ALR[t] || {}, has = isN(a.hi) || isN(a.lo), f = v => (isN(v) ? String(Math.round(v / 10) / 100).replace('.', ',') : '');
+    el.innerHTML = `<button type="button" data-sdal class="${has ? 'on' : ''}">🔔 ${has ? 'Báo khi' + (isN(a.hi) ? ' ≥ ' + px(a.hi) : '') + (isN(a.hi) && isN(a.lo) ? ' ·' : '') + (isN(a.lo) ? ' ≤ ' + px(a.lo) : '') : 'Đặt cảnh báo giá'}</button>`
+      + (open ? `<form id="sdAlF"><div><label for="alHi">Báo khi giá ≥ (nghìn đ)</label><input id="alHi" inputmode="decimal" value="${f(a.hi)}" placeholder="vd 27,5"></div><div><label for="alLo">Báo khi giá ≤ (nghìn đ)</label><input id="alLo" inputmode="decimal" value="${f(a.lo)}" placeholder="vd 24"></div>
+        <div class="ac"><button class="btn" type="submit">Lưu</button>${has ? '<button class="btn ghost" type="button" data-sdaldel>Xoá cảnh báo</button>' : ''}</div><p>Chỉ báo khi trang này đang mở (không có máy chủ đẩy thông báo). Lưu riêng trên điện thoại này.</p></form>` : '');
   }
   function sdHead() {
     if (!SD) return;
@@ -1864,11 +1947,14 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       const T = SD.tape;
       if (!T) h += '<p class="muted" style="margin-top:12px">Đang tải khớp lệnh…</p>';
       else {
-        const tr = T.trades || [], prof = T.prof || (() => { const m = {}; for (const x of tr) { const r = m[x[1]] = m[x[1]] || [x[1], 0, 0, 0]; r[x[3] === 'B' ? 1 : x[3] === 'S' ? 2 : 3] += x[2]; } return Object.values(m).sort((a, b) => b[0] - a[0]); })();
+        const tr = T.trades || [];
+        /* đợt 84: bảng KL theo bước giá chỉ tính lại khi có lệnh mới (trước đây mỗi nhịp giá trực tiếp lại cộng lại cả phiên); đang tải dở thì CHƯA hiện – tránh đọc nhầm 300 lệnh thành cả phiên */
+        if (!T.prof && (!T._p || T._pn !== tr.length)) { const m = {}; for (const x of tr) { const r = m[x[1]] = m[x[1]] || [x[1], 0, 0, 0]; r[x[3] === 'B' ? 1 : x[3] === 'S' ? 2 : 3] += x[2]; } T._p = Object.values(m).sort((a, b) => b[0] - a[0]); T._pn = tr.length; }
+        const prof = T.part ? [] : (T.prof || T._p);
         const tot = prof.reduce((s, r) => s + r[1] + r[2] + r[3], 0), mxp = Math.max(1, ...prof.map(r => r[1] + r[2] + r[3])), sb = prof.reduce((s, r) => s + r[1], 0), ss = prof.reduce((s, r) => s + r[2], 0);
         h += `<div class="sd-two"><div><h4 style="margin:0 0 6px;text-align:center">Khớp lệnh</h4><table class="sd-tp">${tr.slice(-30).reverse().map(x => `<tr><td>${esc(String(x[0]).slice(0, 5))}</td><td class="${col(x[1], q)}">${P(x[1])}</td><td>${vol(x[2])}</td></tr>`).join('') || '<tr><td>Chưa có lệnh khớp</td></tr>'}</table></div>
-          <div class="sd-vp"><h4 style="margin:0 0 6px;text-align:center">KL theo bước giá</h4>${prof.map(([p, b, s, u]) => { const a = b + s + u; return `<div class="rw"><b class="${col(p, q)}">${P(p)}</b><div class="bx"><div style="width:${Math.max(3, a / mxp * 100 * 0.78).toFixed(1)}%"><i class="vb" style="width:${(b / a * 100).toFixed(1)}%"></i><i class="vs" style="width:${(s / a * 100).toFixed(1)}%"></i><i class="vu" style="width:${(u / a * 100).toFixed(1)}%"></i></div><em>${vol(a)}</em></div></div>`; }).join('')}</div></div>
-          ${tot ? `<div class="sd-sm num"><span class="u">Mua CĐ ${n1.format(sb / tot * 100)}%</span><span class="d">Bán CĐ ${n1.format(ss / tot * 100)}%</span><span class="muted">${n0.format(T.n || tr.length)} lệnh</span></div>` : ''}
+          <div class="sd-vp"><h4 style="margin:0 0 6px;text-align:center">KL theo bước giá</h4>${T.part ? '<p class="muted" style="text-align:center">Đang tải đủ lệnh của phiên…</p>' : ''}${prof.map(([p, b, s, u]) => { const a = b + s + u; return `<div class="rw"><b class="${col(p, q)}">${P(p)}</b><div class="bx"><div style="width:${Math.max(3, a / mxp * 100 * 0.78).toFixed(1)}%"><i class="vb" style="width:${(b / a * 100).toFixed(1)}%"></i><i class="vs" style="width:${(s / a * 100).toFixed(1)}%"></i><i class="vu" style="width:${(u / a * 100).toFixed(1)}%"></i></div><em>${vol(a)}</em></div></div>`; }).join('')}</div></div>
+          ${tot ? `<div class="sd-sm num"><span class="u">Mua CĐ ${n1.format(sb / tot * 100)}%</span><span class="d">Bán CĐ ${n1.format(ss / tot * 100)}%</span><span class="muted">${n0.format(T.n || tr.length)} lệnh${T.part ? ' · đang tải đủ…' : ''}</span></div>` : ''}
           <p class="sd-src">Khớp lệnh: ${esc(T.src || '')}${T.day ? ', phiên ' + dm(T.day) : ''}. Xanh = mua chủ động, đỏ = bán chủ động, xám = ATO / ATC (không rõ chiều).</p>`;
       }
       el.innerHTML = h; return;
@@ -1907,6 +1993,41 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   }
   /* ---- thao tác trên màn chi tiết ---- */
   let sdClr = 0;
+  /* ---- đợt 85: cảnh báo giá (màn mã) ---- */
+  const alNum = v => { v = String(v || '').trim().replace(/\./g, '').replace(',', '.'); if (!v) return null; const x = parseFloat(v); return isFinite(x) && x > 0 ? Math.round(x * 1000) : NaN; };
+  $('#sd').addEventListener('click', e => {
+    if (e.target.closest('[data-sdal]')) { sdAlert(!$('#sdAlF')); return; }
+    if (e.target.closest('[data-sdaldel]')) { if (SD) { alertSet(SD.t, null, null); sdAlert(false); flash('Đã xoá cảnh báo giá ' + SD.t + '.'); } }
+  });
+  $('#sd').addEventListener('submit', e => {
+    if (e.target.id !== 'sdAlF' || !SD) return; e.preventDefault();
+    const hi = alNum($('#alHi').value), lo = alNum($('#alLo').value), p = sdQ().price;
+    if (Number.isNaN(hi) || Number.isNaN(lo)) { flash('Ngưỡng giá chưa đúng – nhập theo nghìn đồng, vd 27,5.', true); return; }
+    if (hi == null && lo == null) { alertSet(SD.t, null, null); sdAlert(false); return; }
+    if (isN(hi) && isN(lo) && lo >= hi) { flash('Ngưỡng dưới phải thấp hơn ngưỡng trên.', true); return; }
+    if (isN(p) && ((isN(hi) && p >= hi) || (isN(lo) && p <= lo))) { flash(`Giá hiện ${px(p)} đã chạm ngưỡng này – đặt ngưỡng xa hơn giá hiện tại.`, true); return; }
+    alertSet(SD.t, hi, lo); sdAlert(false); liveSoon();
+    flash(`Đã đặt cảnh báo ${SD.t}${isN(hi) ? ' ≥ ' + px(hi) : ''}${isN(lo) ? ' ≤ ' + px(lo) : ''} – báo khi trang đang mở.`);
+    try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (x) { /* bỏ qua */ }
+  });
+  /* ---- đợt 85: ô tra mã cố định trên cùng (mọi tab) → mở thẳng màn mã ---- */
+  const gqGo = t => { t = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); $('#gqS').hidden = true; if (!t) return; $('#gqI').value = ''; $('#gqI').blur(); openStock(t); };
+  $('#gqI').addEventListener('input', e => { const v = e.target.value; loadMA().then(() => showSug($('#gqS'), v)); });
+  $('#gqI').addEventListener('focus', () => loadMA());
+  $('#gqI').addEventListener('blur', () => setTimeout(() => { $('#gqS').hidden = true; }, 200));
+  $('#gqS').addEventListener('click', e => { const b = e.target.closest('[data-sg]'); if (b) gqGo(b.dataset.sg); });
+  $('#gqF').addEventListener('submit', async e => { e.preventDefault(); const v = $('#gqI').value.trim(); if (!v) return; await loadMA().catch(() => { /* bỏ qua */ });
+    const L = suggest(v), u = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (L.length && (L[0][0] === u || L.length === 1 || !/^[A-Z0-9]{3,10}$/.test(u))) gqGo(L[0][0]); else if (/^[A-Z0-9]{3,10}$/.test(u)) gqGo(u); else flash('Không tìm thấy mã «' + v + '».', true); });
+  /* ---- đợt 85: kéo xuống để làm mới (đầu trang, không áp khi đang mở màn mã / bảng nổi) ---- */
+  (() => { const el = $('#ptr'); let y0 = null, dy = 0, busy = false;
+    const set = d => { el.style.transform = `translate(-50%,${Math.min(d * 0.5, 46) - 70 + (d > 0 ? 24 : 0)}px)`; el.classList.toggle('go', d >= 70); el.textContent = d >= 70 ? '↑ Thả để làm mới' : '↓ Kéo để làm mới'; };
+    addEventListener('touchstart', e => { y0 = (!busy && !SD && !SHEET && window.scrollY <= 0 && e.touches.length === 1 && !e.target.closest('input,textarea,select')) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+    addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy <= 0 || window.scrollY > 0) { y0 = null; el.style.transform = ''; return; } set(dy); }, { passive: true });
+    addEventListener('touchend', async () => { if (y0 == null) return; y0 = null; el.style.transform = '';
+      if (dy < 70) return; busy = true; el.classList.remove('go'); el.classList.add('busy'); el.textContent = '⟳ Đang làm mới…';
+      try { LS.del('etag'); await refresh(true); liveBad = 0; live(); } catch (x) { /* refresh tự báo lỗi */ } finally { busy = false; el.classList.remove('busy'); } }, { passive: true });
+  })();
   $('#sd').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !SD) return;
     const d = b.dataset;
@@ -2089,6 +2210,92 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   render(true);                   // hiện ngay bản đã lưu lần trước (kể cả thay đổi chưa gửi)
   refresh().then(() => { live(); if (DIRTY) push(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* bỏ qua */ });
+})();
+</script>
+<script>
+/* Đợt 84 (03/12/2026) – HIỆU ỨNG cho trang điện thoại (bản gọn của web/fx.js; trang này là một tệp tĩnh nên viết ngay tại đây).
+ * Màu phiên: VN-Index xanh / đỏ / tham chiếu → vạch trên cùng + quầng sáng đầu trang. Theo mùa: vài hạt rơi nhẹ (tối đa 12, ≤ 30 khung hình / giây,
+ * dừng khi ẩn trang hoặc đang mở biểu đồ mã để máy không nóng). Chuyển tab: thẻ trượt lên. Màu nền tối: Nâu ấm / Ngọc / Lam đêm.
+ * Chỉnh ở tab Emilya › Hiệu ứng. Máy bật "giảm chuyển động" thì không có hạt / chuyển động. */
+(function () {
+  const H = document.documentElement, KEY = 'qm-mfx', DEF = { lv: 'full', season: 'auto', mood: true, skin: 'am', rm: true };
+  let ST; try { ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { ST = Object.assign({}, DEF); }
+  const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, motion = () => ST.lv !== 'off' && (!RM.matches || ST.rm);   // đợt 86: iPhone bật Giảm chuyển động vẫn hiện hạt (trừ khi chọn "Theo cài đặt máy")
+  const NAMES = { tet: 'Tết 🌸', xuan: 'Xuân 🌱', ha: 'Hạ ✨', thu: 'Thu 🍂', dong: 'Đông ❄' };
+  const auto = () => { const d = new Date(Date.now() + 7 * 3600e3), m = d.getUTCMonth() + 1, k = m * 100 + d.getUTCDate(); return k >= 115 && k <= 220 ? 'tet' : (k > 220 && m <= 4) ? 'xuan' : m >= 5 && m <= 8 ? 'ha' : m >= 9 && m <= 11 ? 'thu' : 'dong'; };
+  const season = () => (ST.season === 'auto' ? auto() : ST.season);
+  const st = document.createElement('style');
+  st.textContent = `:root{--mfx-c:transparent}:root[data-mfx-mood=up]{--mfx-c:var(--up)}:root[data-mfx-mood=down]{--mfx-c:var(--dn)}:root[data-mfx-mood=flat]{--mfx-c:var(--ref)}
+#mfxBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(90deg,transparent,var(--mfx-c) 25%,color-mix(in srgb,var(--mfx-c) 55%,#fff) 50%,var(--mfx-c) 75%,transparent);background-size:200% 100%}
+#mfxGlow{position:fixed;top:0;left:0;right:0;height:190px;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(85% 100% at 50% 0,color-mix(in srgb,var(--mfx-c) 17%,transparent),transparent 76%)}
+:root[data-mfx-mood] #mfxBar{opacity:.95}:root[data-mfx-mood] #mfxGlow{opacity:1}
+:root[data-mfx-mood][data-mfx-live="1"] #mfxBar{animation:mfxSlide 5s linear infinite}:root[data-mfx-mood][data-mfx-live="1"] #mfxGlow{animation:mfxBreath 6s ease-in-out infinite}
+#mfxCv{position:fixed;inset:0;width:100vw;height:100vh;z-index:55;pointer-events:none}
+@keyframes mfxSlide{from{background-position:200% 0}to{background-position:0 0}}@keyframes mfxBreath{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes mfxUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mfx-sw>*{animation:mfxUp .34s cubic-bezier(.2,.7,.2,1) both}.mfx-sw>*:nth-child(2){animation-delay:.04s}.mfx-sw>*:nth-child(3){animation-delay:.08s}.mfx-sw>*:nth-child(4){animation-delay:.12s}.mfx-sw>*:nth-child(n+5){animation-delay:.16s}
+:root:not([data-mfx-lv=off]) .btn,:root:not([data-mfx-lv=off]) nav button{transition:transform .12s ease}
+:root:not([data-mfx-lv=off]) .btn:active{transform:scale(.97)}:root:not([data-mfx-lv=off]) nav button:active{transform:scale(.92)}
+#mfxBox .sg{display:flex;flex-wrap:wrap;gap:4px;background:var(--sf2);border-radius:12px;padding:3px;margin:4px 0 10px}
+#mfxBox .sg button{flex:1 1 auto;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--tx2);font:inherit;font-weight:700;font-size:14px;padding:4px 10px}
+#mfxBox .sg button.on{background:var(--sf);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.15)}#mfxBox small{display:block;color:var(--tx3);font-weight:700}
+:root[data-theme=dark][data-mfx-skin=ngoc]{--page:#07111f;--sf:#0e1b2e;--sf2:#13253d;--sf3:#1b324f;--tx:#e9f2fc;--tx2:#bfd2e6;--tx3:#88a2bf;--bd:rgba(110,200,220,.14);--bd2:rgba(110,200,220,.3)}
+:root[data-theme=dark][data-mfx-skin=lam]{--page:#0a1020;--sf:#111a2f;--sf2:#182441;--sf3:#22305a;--tx:#eef2fc;--tx2:#c4cde4;--tx3:#8f9cbc;--bd:rgba(150,170,255,.14);--bd2:rgba(150,170,255,.3)}
+@media (prefers-reduced-motion:reduce){#mfxBar,#mfxGlow,.mfx-sw>*{animation:none !important}}`;
+  document.head.appendChild(st);
+  const bar = document.createElement('div'); bar.id = 'mfxBar'; const glow = document.createElement('div'); glow.id = 'mfxGlow'; document.body.appendChild(glow); document.body.appendChild(bar);
+  let demoT = 0, demo = null;
+  function attrs() {
+    H.dataset.mfxLv = RM.matches && !ST.rm ? 'off' : ST.lv; if (ST.skin !== 'am') H.dataset.mfxSkin = ST.skin; else delete H.dataset.mfxSkin;
+    let m = null, live = false;
+    if (ST.mood) { if (demo) { m = demo; live = true; } else { const x = window.__mfx ? window.__mfx() : null; if (x && typeof x.pct === 'number' && isFinite(x.pct)) { m = x.pct > 0.0005 ? 'up' : x.pct < -0.0005 ? 'down' : 'flat'; live = x.live; } } }
+    if (m) { H.dataset.mfxMood = m; H.dataset.mfxLive = live ? '1' : '0'; } else { delete H.dataset.mfxMood; delete H.dataset.mfxLive; }
+  }
+  /* hạt theo mùa */
+  let cv = null, ctx = null, raf = 0, lastT = 0, W = 0, Hh = 0; const P = [], R = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+  const busy = () => document.hidden || document.body.classList.contains('lock');          // đang mở biểu đồ mã / bảng nổi → nghỉ
+  const want = () => (!motion() || ST.season === 'off' ? 0 : ST.lv === 'full' ? 12 : 6);
+  function size() { if (!cv) return; const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; Hh = innerHeight; cv.width = W * d; cv.height = Hh * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function mk(k, init) { const p = { k, x: R(0, W), y: init ? R(0, Hh) : -16, a: R(0, 6.28), sw: R(0.5, 1.3) };
+    if (k === 'dong') Object.assign(p, { r: R(1.6, 3.8), vy: R(16, 40), vx: R(-6, 6), va: R(-0.5, 0.5), al: R(0.45, 0.85) });
+    else if (k === 'ha') Object.assign(p, { y: init ? R(0, Hh) : Hh + 10, r: R(1.3, 2.4), vy: -R(6, 16), vx: R(-8, 8), tw: R(1.2, 3), al: R(0.5, 0.9) });
+    else Object.assign(p, { r: k === 'thu' ? R(4, 6.5) : R(3, 5.5), vy: R(24, 52), vx: R(-14, 14), va: R(-1.8, 1.8), al: R(0.5, 0.85), c: pick(k === 'thu' ? ['#d9822b', '#c2571a', '#e0b23c'] : k === 'tet' ? ['#f7a8c0', '#f48fb1', '#ffd24d'] : ['#f9c6d6', '#fbd9e3', '#b9e2a8']) });
+    return p; }
+  function tick(t) {
+    raf = 0; if (busy()) { if (ctx) ctx.clearRect(0, 0, W, Hh); return; }
+    if (t - lastT < 33) { raf = requestAnimationFrame(tick); return; }
+    const dt = Math.min(0.05, (t - lastT) / 1000 || 0.033), k = season(), n = want(), D = H.dataset.theme === 'dark'; lastT = t;
+    if (P.length < n && Math.random() < 0.3) P.push(mk(k, false));
+    ctx.clearRect(0, 0, W, Hh);
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.y += p.vy * dt; p.x += (p.vx + Math.sin(t / 1000 * p.sw + p.a * 3) * 12) * dt; if (p.va) p.a += p.va * dt;
+      if (p.y > Hh + 20 || p.y < -24 || p.k !== k || P.length > n + 2) { P.splice(i, 1); continue; }
+      ctx.globalAlpha = p.al;
+      if (p.k === 'dong') { const c = D ? '#fff' : '#4f86cf'; ctx.fillStyle = c; ctx.strokeStyle = c; if (p.r < 2.4) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); } else { ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.beginPath(); for (let j = 0; j < 3; j++) { const a = p.a + j * 1.0472, dx = Math.cos(a) * p.r * 1.7, dy = Math.sin(a) * p.r * 1.7; ctx.moveTo(p.x - dx, p.y - dy); ctx.lineTo(p.x + dx, p.y + dy); } ctx.stroke(); } }
+      else if (p.k === 'ha') { ctx.globalAlpha *= 0.55 + 0.45 * Math.sin(t / 1000 * p.tw + p.a); ctx.fillStyle = D ? '#ffe08a' : '#f0a020'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+      else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * (p.k === 'thu' ? 0.45 : 0.6), 0, 0, 6.2832); ctx.fill(); ctx.restore(); } }
+    ctx.globalAlpha = 1; if (P.length || n) raf = requestAnimationFrame(tick);
+  }
+  function run() { if (raf || busy()) return; if (!want() && !P.length) { if (ctx) ctx.clearRect(0, 0, W, Hh); return; }
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'mfxCv'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); ctx = cv.getContext('2d'); size(); addEventListener('resize', size); }
+    if (!P.length) { const k = season(); for (let i = 0; i < want(); i++) P.push(mk(k, true)); } lastT = performance.now(); raf = requestAnimationFrame(tick); }
+  document.addEventListener('visibilitychange', run);
+  /* chuyển tab: thẻ trượt lên một lần */
+  document.addEventListener('click', e => { const b = e.target.closest('nav button[data-p]'); if (!b || !motion() || RM.matches) return;
+    setTimeout(() => { const sec = document.getElementById('p-' + b.dataset.p); if (!sec || sec.hidden) return; sec.classList.remove('mfx-sw'); void sec.offsetWidth; sec.classList.add('mfx-sw'); setTimeout(() => sec.classList.remove('mfx-sw'), 700); }, 0); }, true);
+  /* thẻ chỉnh ở tab Emilya */
+  const seg = (k, items) => `<div class="sg" data-k="${k}">${items.map(([v, l]) => `<button type="button" data-mfx="${v}" class="${String(ST[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  function fill() { const el = document.getElementById('mfxBox'); if (!el) return;
+    el.innerHTML = `<h2>Hiệu ứng</h2><small>Mức hiệu ứng</small>${seg('lv', [['off', 'Tắt'], ['lite', 'Nhẹ'], ['full', 'Đầy đủ']])}
+      <small>Màu theo phiên (VN-Index)</small>${seg('mood', [[true, 'Bật'], [false, 'Tắt']])}<div class="sg"><button type="button" data-mfxd="up">Xem thử xanh</button><button type="button" data-mfxd="down">Xem thử đỏ</button></div>
+      <small>Theo mùa</small>${seg('season', [['auto', 'Tự động (' + NAMES[auto()] + ')'], ['tet', 'Tết'], ['xuan', 'Xuân'], ['ha', 'Hạ'], ['thu', 'Thu'], ['dong', 'Đông'], ['off', 'Tắt']])}
+      <small>Màu nền khi bật giao diện tối</small>${seg('skin', [['am', 'Nâu ấm'], ['ngoc', 'Ngọc'], ['lam', 'Lam đêm']])}`
+      + (RM.matches ? `<small>Máy đang bật "Giảm chuyển động" (Cài đặt › Trợ năng › Chuyển động)</small>${seg('rm', [[true, 'Vẫn hiện hạt'], [false, 'Theo cài đặt máy']])}` : ''); }
+  document.addEventListener('click', e => { const b = e.target.closest('#mfxBox button'); if (!b) return;
+    if (b.dataset.mfxd) { demo = b.dataset.mfxd; attrs(); clearTimeout(demoT); demoT = setTimeout(() => { demo = null; attrs(); }, 8000); return; }
+    const k = b.parentNode.dataset.k; if (!k) return; let v = b.dataset.mfx; if (v === 'true') v = true; else if (v === 'false') v = false;
+    ST[k] = v; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (x) { /* bỏ qua */ } attrs(); P.length = 0; if (ctx) ctx.clearRect(0, 0, W, Hh); run(); fill(); });
+  window.MFX = { fill, state: ST };
+  attrs(); run(); setInterval(() => { attrs(); run(); }, 4000);
 })();
 </script>
 </body>
