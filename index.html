@@ -583,7 +583,8 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     }
     const hold = base.filter(h => h.qty > 0);
     const sm = s.sum || {};
-    let cash = isN(sm.cash) ? sm.cash + navCash + cashOnly : null, margin = isN(sm.margin) ? sm.margin + debt : debt || null;
+    const cash0 = isN(sm.casha) ? sm.casha : sm.cash;   /* đợt 91: 'casha' = tiền mặt thật (không gồm cổ tức đã chốt quyền nhưng chưa tới ngày trả – có dòng nhắc riêng) */
+    let cash = isN(cash0) ? cash0 + navCash + cashOnly : null, margin = isN(sm.margin) ? sm.margin + debt : debt || null;
     if (isN(cash) && cash < 0 && (s.set || {}).short === 'margin') { margin = (margin || 0) - cash; cash = 0; }
     return { hold, by, navCash, cash, margin, n, pend };
   }
@@ -1271,7 +1272,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
           <div><small>So với chỉ số</small><b class="${ud(df)}">${isN(df) ? (df >= 0 ? '+' : '−') + n1.format(Math.abs(df * 100)) + ' đ%' : '–'}</b><span>${isN(df) ? (df >= 0 ? 'đang hơn' : 'đang kém') : ''}</span></div>
           <div><small>Tiền mặt</small><b>${isN(T.cash) ? money(T.cash).replace('+', '') : '–'}</b><span>${isN(T.cash) && isN(T.nav) && T.nav > 0 ? n0.format(T.cash / T.nav * 100) + '% tài sản' : ''}</span></div>
           <div><small>Nợ margin</small><b class="${T.margin > 0 ? 'd' : ''}">${isN(T.margin) && T.margin > 0 ? money(T.margin).replace('+', '') : '0'}</b><span>đòn bẩy ×${isN(lev) ? n2.format(lev) : '–'}</span></div>
-          <div><small>Lãi chưa chốt</small><b class="${ud(m.pnl)}">${money(m.pnl)}</b><span>${fm(m.pnl_pct)}</span></div></div>
+          <div><small>Lãi / lỗ từ đầu</small><b class="${ud(m.pnl)}">${money(m.pnl)}</b><span>${fm(m.pnl_pct)}</span></div></div>
         ${cw ? `<div class="qa"><button class="b" data-new="BUY">＋ Mua</button><button class="s" data-new="SELL">− Bán</button><button data-new="DEPOSIT">Nạp tiền</button><button data-new="WITHDRAW">Khác…</button></div>`
           : '<p class="muted" style="margin:10px 0 0">Muốn nhập lệnh mua / bán, nạp tiền ngay trên điện thoại: tab Emilya → «Bật quyền sửa».</p>'}</div>
       ${OUTBOX.length ? `<div class="card"><h2>Chờ máy tính ghi sổ <span class="n">${OUTBOX.length}</span></h2>${OUTBOX.map(o => `<div class="tx"><span class="ty ${o.op === 'del' ? 'SELL' : (o.txn || {}).type || ''}">${o.sl ? 'Hoàn tác' : o.op === 'del' ? 'Xóa' : o.edit ? 'Sửa' : esc(TY[(o.txn || {}).type] || '')}</span><div><b>${esc(opText(o))}</b><small>${o.txn ? 'ngày ' + dm(o.txn.date) + ' · ' : ''}nhập ${dmhm(o.ts)} · ${DIRTY ? 'chưa gửi lên' : 'đã gửi, chờ máy tính'}</small></div>${o.sl ? '<span></span>' : `<button class="btn risk" style="height:34px;padding:0 10px;font-size:13px" data-cancel="${esc(o.oid)}">Hủy</button>`}</div>`).join('')}
@@ -1733,7 +1734,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     sdRender(); sdAlert(false); $('#sd').scrollTop = 0; liveSoon();
     sdLoad(t);
   }
-  function hideStock() { if (!SD) return; if (SD.ch) { try { window.klinecharts.dispose(SD.cv); } catch (e) { /* bỏ qua */ } } clearInterval(SD.tm); SD = null; $('#sd').hidden = true; $('#sd').innerHTML = ''; $('#sdAct').hidden = true; if (!SHEET) document.body.classList.remove('lock'); }
+  function hideStock() { if (!SD) return; if (SD.ch) { try { window.klinecharts.dispose(SD.cv); } catch (e) { /* bỏ qua */ } } clearInterval(SD.tm); clearInterval(SD.obtm); SD = null; $('#sd').hidden = true; $('#sd').innerHTML = ''; $('#sdAct').hidden = true; if (!SHEET) document.body.classList.remove('lock'); }
   function closeStock() { if (history.state && history.state.sd) history.back(); else hideStock(); }
   async function sdLoad(t) {
     /* đợt 84: khớp lệnh + khối ngoại tải SONG SONG với nến ngày (trước đây chờ nến xong mới bắt đầu) */
@@ -1745,6 +1746,8 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     sdTab();
     clearInterval(SD.tm);
     SD.tm = setInterval(() => { if (!SD || document.hidden || !session().live) return; sdTapeRefresh(); if (/^\d+$/.test(SD.tf)) { delete SD.intr[SD.tf]; sdChart(); } }, 20000);
+    clearInterval(SD.obtm); obRefresh();
+    SD.obtm = setInterval(() => { if (!SD || document.hidden || SD.tab !== 'ob' || !session().live) return; obRefresh(); }, 5000);   // đợt 87l: sổ lệnh 5 giây / lần
   }
   let TAPEBUSY = null;                  // một mã chỉ một lượt tải khớp lệnh tại một thời điểm (mạng chậm thì lượt 20 giây sau không chồng lên)
   async function sdTapeRefresh() {
@@ -1753,6 +1756,55 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     try { const put = tp => { if (SD && SD.t === t && tp) { SD.tape = tp; if (SD.tab === 'ob') sdTab(); } };
       const tp = await sdTape(t, put); if (tp || !(SD && SD.t === t && SD.tape)) { if (SD && SD.t === t) { SD.tape = tp; if (SD.tab === 'ob') sdTab(); } } }
     finally { if (TAPEBUSY === t) TAPEBUSY = null; }
+  }
+  /* ---- đợt 87l (04/12/2026): SỔ LỆNH 3 BƯỚC GIÁ TRỰC TIẾP trên điện thoại ----
+   * Trước: điện thoại chỉ có sổ lệnh do máy tính đẩy lên lúc đồng bộ ("theo máy tính lúc 06:49") – người dùng so với FireAnt thấy không cập nhật.
+   * Nay thử lần lượt nguồn bảng giá công khai (giá thật, không chỉnh): SSI iBoard → VPS (bgapidatafeed), nhớ nguồn chạy được; nguồn nào bị chặn (CORS) /
+   * trả số vô lý (giá mua ≥ giá bán, ngoài trần–sàn) thì bỏ qua cho phiên. Đang mở thẻ Sổ lệnh trong giờ giao dịch: cập nhật mỗi 5 giây.
+   * CHƯA thử bằng mạng thật (máy Claude bị chặn các host này) – nếu cả 2 nguồn bị chặn vẫn hiện bản máy tính như cũ, ghi rõ giờ. */
+  const OBSRC = {
+    ssi: async t => {
+      const js = await jget(`https://iboard-query.ssi.com.vn/stock/${t}`, 6000), d = (js && (js.data || js)) || {};
+      const pv = v => (isN(+v) && +v > 0 ? (+v < 1000 ? +v * 1000 : +v) : (v || null));
+      const g = (k, n) => [pv(d[`best${n}${k}`]), isN(+d[`best${n}${k}Vol`]) ? +d[`best${n}${k}Vol`] : null];
+      return { bid: [1, 2, 3].map(n => g('Bid', n)), ask: [1, 2, 3].map(n => g('Offer', n)), tvol: isN(d.nmTotalTradedQty) ? +d.nmTotalTradedQty : null };
+    },
+    vps: async t => {
+      const js = await jget(`https://bgapidatafeed.vps.com.vn/getliststockdata/${t}`, 6000), d = (Array.isArray(js) ? js : []).find(x => (x.sym || '').toUpperCase() === t) || {};
+      const g = k => { const a = String(d[k] || '').split('|'); const p = parseFloat(a[0]), v = parseFloat(String(a[1] || '').replace(/,/g, '')); return [isN(p) && p > 0 ? p * 1000 : (a[0] || null), isN(v) ? v : null]; };
+      return { bid: ['g1', 'g2', 'g3'].map(g), ask: ['g4', 'g5', 'g6'].map(g), tvol: isN(+d.lot) ? +d.lot : null, unit: 'vps' };
+    },
+  };
+  let OBOK = LS.get('ob-src', null); const OBBAD = new Set();
+  function obSane(o, q) {
+    const ps = o.bid.concat(o.ask).map(x => x && x[0]).filter(isN);
+    if (!ps.length) return false;
+    const b1 = (o.bid[0] || [])[0], a1 = (o.ask[0] || [])[0];
+    if (isN(b1) && isN(a1) && b1 >= a1) return false;
+    if (isN(q.floor) && isN(q.ceil) && ps.some(p => p < q.floor * 0.999 || p > q.ceil * 1.001)) return false;
+    return true;
+  }
+  async function obFetch(t) {
+    if (isIx(t)) return null;
+    const q = sdQ(), order = [OBOK, 'ssi', 'vps'].filter((k, i, a) => k && OBSRC[k] && a.indexOf(k) === i && !OBBAD.has(k));
+    for (const k of order) {
+      try {
+        const o = await OBSRC[k](t);
+        if (o.unit === 'vps') {                   // VPS ghi khối lượng theo lô 10 cp: so tổng KL khớp với VNDirect để biết hệ số (1 hoặc 10)
+          const r = isN(q.tvol) && isN(o.tvol) && o.tvol > 0 ? q.tvol / o.tvol : 10, f = r > 5 ? 10 : 1;
+          for (const x of o.bid.concat(o.ask)) if (x && isN(x[1])) x[1] *= f;
+        }
+        if (!obSane(o, q)) { OBBAD.add(k); continue; }
+        OBOK = k; LS.set('ob-src', k);
+        return { bid: o.bid, ask: o.ask, ts: now(), src: k === 'ssi' ? 'SSI iBoard' : 'VPS' };
+      } catch (e) { OBBAD.add(k); }
+    }
+    return null;
+  }
+  async function obRefresh() {
+    if (!SD || SD.tab !== 'ob') return;
+    const t = SD.t, o = await obFetch(t);
+    if (o && SD && SD.t === t) { SD.ob = o; if (SD.tab === 'ob' && !$('#sd :focus')) sdTab(); }
   }
   /* ---- giá hiện tại: nguồn trực tiếp → thống kê VNDirect → nến cuối ---- */
   function sdQ() {
@@ -1937,12 +1989,13 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     if (SD.tab === 'in') { el.innerHTML = `<div class="sd-info">${priceGrid(t)}${watchEdit(t)}${ctxHTML(t) || '<p class="muted" style="margin-top:12px">Chưa có phân tích của app cho mã này. Thêm vào Theo dõi để máy tính phân tích ở lần đồng bộ sau.</p>'}</div>`; return; }
     if (isIx(t) && SD.tab !== 'sg') { el.innerHTML = '<p class="muted">Chỉ số không có sổ lệnh / khối ngoại riêng.</p>'; return; }
     if (SD.tab === 'ob') {
-      let bid = q.bid, ask = q.ask, obNote = '';
+      let bid = q.bid, ask = q.ask, obNote = '', obLive = '';
+      if (SD.ob && ymd(SD.ob.ts) === todayVN()) { bid = SD.ob.bid; ask = SD.ob.ask; obLive = `${SD.ob.src} · ${hm(SD.ob.ts)}`; }
       if (!(bid && bid.some(x => x && isN(x[0]))) && q.ba) { bid = q.ba[0]; ask = q.ba[1]; obNote = `theo máy tính lúc ${hm(S().qts)}`; }
       const has = bid && bid.some(x => x && isN(x[0])), mx = has ? Math.max(1, ...bid.concat(ask || []).map(x => (x && isN(x[1]) ? x[1] : 0))) : 1;
       let h = '';
       if (has) h += `<div class="sd-ob num"><table class="bu"><thead><tr><th colspan="2">Đặt mua</th></tr></thead><tbody>${[0, 1, 2].map(i => { const x = bid[i] || []; return `<tr><td>${isN(x[1]) ? `<i style="right:0;width:${(x[1] / mx * 100).toFixed(0)}%;background:var(--up)"></i>` + vol(x[1]) : ''}</td><td class="${col(x[0], q)}">${isN(x[0]) ? P(x[0]) : ''}</td></tr>`; }).join('')}</tbody></table>
-        <table class="se"><thead><tr><th colspan="2">Đặt bán</th></tr></thead><tbody>${[0, 1, 2].map(i => { const x = (ask || [])[i] || []; return `<tr><td class="${col(x[0], q)}">${isN(x[0]) ? P(x[0]) : ''}</td><td>${isN(x[1]) ? `<i style="left:0;width:${(x[1] / mx * 100).toFixed(0)}%;background:var(--dn)"></i>` + vol(x[1]) : ''}</td></tr>`; }).join('')}</tbody></table></div>${obNote ? `<p class="sd-src">Sổ lệnh ${obNote} (nguồn giá trực tiếp trên điện thoại không có 3 bước giá).</p>` : ''}`;
+        <table class="se"><thead><tr><th colspan="2">Đặt bán</th></tr></thead><tbody>${[0, 1, 2].map(i => { const x = (ask || [])[i] || []; return `<tr><td class="${col(x[0], q)}">${isN(x[0]) ? P(x[0]) : ''}</td><td>${isN(x[1]) ? `<i style="left:0;width:${(x[1] / mx * 100).toFixed(0)}%;background:var(--dn)"></i>` + vol(x[1]) : ''}</td></tr>`; }).join('')}</tbody></table></div>${obNote ? `<p class="sd-src">Sổ lệnh ${obNote} (chưa lấy được sổ lệnh trực tiếp – SSI / VPS bị chặn hoặc ngoài giờ).</p>` : obLive ? `<p class="sd-src">Sổ lệnh trực tiếp: ${esc(obLive)}${session().live ? ' · tự cập nhật 5 giây' : ''}</p>` : ''}`;
       else h += '<p class="muted">Sổ lệnh 3 bước giá: nguồn công khai gọi được từ điện thoại không có số này; mở trên máy tính (cửa sổ biểu đồ ở Bảng giá) hoặc đồng bộ lại để thấy bản máy tính đẩy lên.</p>';
       const T = SD.tape;
       if (!T) h += '<p class="muted" style="margin-top:12px">Đang tải khớp lệnh…</p>';
@@ -2033,7 +2086,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     const d = b.dataset;
     if (d.sdx !== undefined) { closeStock(); return; }
     if (d.sdtf) { if (d.sdtf === SD.tf) return; SD.tf = d.sdtf; LS.set('sd-tf', SD.tf); $$('#sd [data-sdtf]').forEach(x => x.classList.toggle('on', x.dataset.sdtf === SD.tf)); sdChart(); return; }
-    if (d.sdtab) { SD.tab = d.sdtab; LS.set('sd-tab', SD.tab); $$('#sd [data-sdtab]').forEach(x => { x.classList.toggle('on', x.dataset.sdtab === SD.tab); x.setAttribute('aria-selected', x.dataset.sdtab === SD.tab); }); sdTab(); return; }
+    if (d.sdtab) { SD.tab = d.sdtab; LS.set('sd-tab', SD.tab); if (SD.tab === 'ob') obRefresh(); $$('#sd [data-sdtab]').forEach(x => { x.classList.toggle('on', x.dataset.sdtab === SD.tab); x.setAttribute('aria-selected', x.dataset.sdtab === SD.tab); }); sdTab(); return; }
     if (d.sdct !== undefined) { SD.ct = SD.ct === 'area' ? 'candle_solid' : 'area'; LS.set('sd-ct', SD.ct); b.textContent = SD.ct === 'area' ? '▥ Nến' : '〰 Đường'; sdChart(); return; }
     if (d.sdim !== undefined) { SD.im = !SD.im; b.classList.toggle('on', SD.im); $('#sdIm').hidden = !SD.im; return; }
     if (d.sddr !== undefined) { SD.dr = !SD.dr; b.classList.toggle('on', SD.dr); $('#sdDr').hidden = !SD.dr; sdTools(); if (!SD.dr) sdHint(''); return; }
