@@ -123,7 +123,17 @@ a{color:var(--pri-ink)}
 .tk em.hit{background:var(--pri);color:#fff}
 .tk em.pd{background:var(--warn-soft);color:var(--warn)}
 .nm{font-size:12px;font-weight:600;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvt{display:inline-block;margin-left:4px;padding:0 5px;border-radius:5px;background:var(--up-soft);color:var(--up);font-size:10.5px;font-weight:700;vertical-align:1px}
+.cvt{margin-left:auto;border:1px solid var(--bd);background:var(--sf);color:inherit;border-radius:9px;padding:4px 9px;font:inherit;font-size:11.5px;font-weight:700;text-transform:none;letter-spacing:0;min-height:30px}
+.dvl{margin-top:10px;border-top:1px solid var(--bd);padding-top:8px;font-size:12.5px}
+.dvh{font-weight:700;margin-bottom:4px}
+.dvr{display:grid;grid-template-columns:56px minmax(0,1fr) auto 40px;gap:6px;padding:4px 0;align-items:baseline}
+.dvr span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvr .num{text-align:right}
+.dvf{font-size:11.5px;margin-top:4px;line-height:1.4}
 .pr{text-align:right}
+.pr.hp span{display:block;width:max-content;margin:3px 0 0 auto}
+.nm .nmv{color:var(--tx2);font-weight:800}
 .pr b{display:block;font-size:17px;font-weight:800;border-radius:6px;padding:0 3px}
 .pr span{display:inline-block;font-size:12.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--sf2)}
 .fu{animation:fu .7s ease-out}.fd{animation:fd .7s ease-out}
@@ -559,6 +569,11 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   const name = t => { const x = (S().q || {})[t] || {}, s = (S().sense || {})[t], m = MA && MA[t]; return String(x.name || (s && s.nm) || (m ? m.split('|')[0] : '') || '').replace(CO, ''); };
   const exch = t => { const x = (S().q || {})[t] || {}, m = MA && MA[t], e = String(x.exch || '').toUpperCase(); return e === 'HSX' ? 'HOSE' : e || (m ? { H: 'HOSE', X: 'HNX', U: 'UPCOM' }[m.split('|')[1]] || '' : ''); };
 
+  const tickUp = p => { const k = p < 10000 ? 10 : p < 50000 ? 50 : 100; return Math.ceil(p / k - 1e-9) * k; };
+  /* đợt 93: giá vốn SAU CỔ TỨC (mặc định, như bảng Danh mục máy tính) hay GIÁ MUA GỐC – mỗi lúc một cách, bấm nút ở đầu "Đang nắm giữ" để đổi (nhớ trên máy này) */
+  let CVM = LS.get('cv', 'adj') === 'goc' ? 'goc' : 'adj';
+  const cvOf = h => { const adj = CVM === 'adj' && isN(h.avgd) && (h.dh || 0) > 0.5;
+    return { adj, avg: adj ? h.avgd : h.avg, be: adj && isN(h.bed) ? h.bed : h.be, bt: adj && isN(h.btd) ? h.btd : h.bt }; };
   /* Danh mục nhìn từ điện thoại = số máy tính tính + các lệnh đang chờ (tạm tính, để thấy ngay kết quả lệnh vừa nhập) */
   function pfView() {
     const s = S(), base = (s.hold || []).map(h => Object.assign({}, h)), by = {};
@@ -574,8 +589,13 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
         if (!h) { h = by[x.ticker] = { t: x.ticker, qty: 0, avg: 0, price: x.price, prev: null, w: null, sec: '', fresh: true }; base.push(h); }
         const a0 = h.avg; h.avg = h.qty + q > 0 ? ((h.avg || 0) * h.qty + val + fee) / (h.qty + q) : h.avg; h.qty += q; navCash -= val + fee; pend[x.ticker] = 1;
         if (isN(h.be) && a0 > 0 && h.avg > 0) { h.be = h.be * h.avg / a0; const tk = h.be < 10000 ? 10 : h.be < 50000 ? 50 : 100; h.bt = Math.ceil(h.be / tk - 1e-9) * tk; }   // 22/11: hoà vốn tạm theo giá vốn mới
+        if (isN(h.avgd) && h.qty > 0) { const d0 = h.avgd; h.avgd = (d0 * (h.qty - q) + val + fee) / h.qty; if (isN(h.bed) && d0 > 0) { h.bed = h.bed * h.avgd / d0; h.btd = tickUp(h.bed); } }   // đợt 93
       } else if (ty === 'SELL') { const h = by[x.ticker]; if (h) h.qty = Math.max(0, h.qty - q); navCash += val - fee; pend[x.ticker] = 1; }
-      else if (ty === 'DIV_STOCK') { const h = by[x.ticker]; if (h && h.qty + q > 0) { h.avg = (h.avg || 0) * h.qty / (h.qty + q); h.qty += q; pend[x.ticker] = 1; } }
+      else if (ty === 'DIV_STOCK') { const h = by[x.ticker]; if (h && h.qty + q > 0) { h.avg = (h.avg || 0) * h.qty / (h.qty + q); if (isN(h.avgd)) h.avgd = h.avgd * h.qty / (h.qty + q); h.qty += q; pend[x.ticker] = 1; } }
+      else if (ty === 'DIV_CASH' && by[x.ticker] && by[x.ticker].qty > 0) {   // đợt 93: cổ tức tiền đang chờ → giá vốn sau cổ tức tạm tính
+        const h = by[x.ticker], d0 = isN(h.avgd) ? h.avgd : h.avg; navCash += a;
+        h.avgd = d0 - a / h.qty; h.dh = (h.dh || 0) + a; if (isN(h.be) && h.avg > 0) { h.bed = h.be * h.avgd / h.avg; h.btd = tickUp(h.bed); } pend[x.ticker] = 1;
+      }
       else if (ty === 'DEPOSIT' || ty === 'DIV_CASH') navCash += a;
       else if (ty === 'WITHDRAW') navCash -= a;
       else if (ty === 'MARGIN_BORROW') { cashOnly += a; debt += a; }
@@ -805,11 +825,21 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     return `<div><div class="tk">${h && h.qty > 0 ? '<i></i>' : ''}${esc(t)}${isN(tg) ? `<em class="${hit ? 'hit' : ''}">${hit ? '✓' : '◎'} ${px(tg)}</em>` : ''}${pend ? '<em class="pd" title="Chờ máy tính nhận">⏳</em>' : ''}</div><div class="nm">${esc(sub)}</div></div>${spark(x.sp, p)}<div class="pr num"><b class="${c}" data-p>${px(x.price)}</b><span class="${c}">${fm(p)}</span></div>`;
   }
   function priceGrid(t) {
-    const x = quote(t), h = pfView().by[t], pl = h && isN(x.price) && h.avg ? x.price / h.avg - 1 : null;
+    const x = quote(t), h = pfView().by[t], c = h ? cvOf(h) : {}, pl = h && isN(x.price) && c.avg ? x.price / c.avg - 1 : null;
     return `<div class="g3 num"><div><small>Tham chiếu</small><b class="r">${px(x.ref)}</b></div><div><small>Trần</small><b class="ce">${px(x.ceil)}</b></div><div><small>Sàn</small><b class="fl">${px(x.floor)}</b></div>
       <div><small>Cao</small><b class="${col(x.high, x)}">${px(x.high)}</b></div><div><small>Thấp</small><b class="${col(x.low, x)}">${px(x.low)}</b></div><div><small>Tổng KL</small><b>${vol(x.tvol)}</b></div>
-      ${h && h.qty > 0 ? `<div><small>Đang giữ</small><b>${n0.format(h.qty)}</b></div><div><small>Giá vốn</small><b>${px(h.avg)}</b></div><div><small>Lãi / lỗ</small><b class="${ud(pl)}">${fm(pl)}</b></div>` : ''}
-      ${h && h.qty > 0 && isN(h.bt) ? (() => { const np = isN(x.price) && h.be > 0 ? x.price / h.be - 1 : null; return `<div><small>Hoà vốn thật</small><b>${px(h.bt)}</b></div><div><small>Lãi thực</small><b class="${ud(np)}">${fm(np)}</b></div><div><small>${np != null && np < 0 ? 'Cần tăng' : 'Sau phí + thuế'}</small><b>${np != null && np < 0 ? '+' + fm(h.bt / x.price - 1).replace(/^[+−-]/, '') : '✓ có lãi'}</b></div>`; })() : ''}</div>`;
+      ${h && h.qty > 0 ? `<div><small>Đang giữ</small><b>${n0.format(h.qty)}</b></div><div><small>${c.adj ? 'Vốn sau cổ tức' : 'Giá vốn'}</small><b>${px(c.avg)}</b></div><div><small>Lãi / lỗ</small><b class="${ud(pl)}">${fm(pl)}</b></div>` : ''}
+      ${h && h.qty > 0 && isN(c.bt) ? (() => { const np = isN(x.price) && c.be > 0 ? x.price / c.be - 1 : null; return `<div><small>Hoà vốn thật</small><b>${px(c.bt)}</b></div><div><small>Lãi thực</small><b class="${ud(np)}">${fm(np)}</b></div><div><small>${np != null && np < 0 ? 'Cần tăng' : 'Sau phí + thuế'}</small><b>${np != null && np < 0 ? '+' + fm(c.bt / x.price - 1).replace(/^[+−-]/, '') : '✓ có lãi'}</b></div>`; })() : ''}</div>${h && h.qty > 0 ? dvList(h) : ''}`;
+  }
+  /* đợt 93: các lần chia cổ tức của lần giữ này – giá vốn trước → sau, giá cổ phiếu hôm đó (giống bảng bấm được ở máy tính) */
+  function dvList(h) {
+    const L = h.dl || [];
+    if (!L.length && !((h.dh || 0) > 0.5)) return '';
+    const row = r => { const [d, k, v, ps, q, a0, a1, p] = r;
+      const ev = k === 'c' ? `cổ tức ${isN(ps) && Math.abs(ps * q - v) <= 0.02 * v ? n0.format(ps) + ' đ/cp × ' + n0.format(q) + ' cp' : money(v).replace('+', '')}` : `thưởng / cổ tức CP +${n0.format(v)} cp`;
+      return `<div class="dvr"><span>${dm(d)}/${String(d || '').slice(2, 4)}</span><span>${ev}</span><b class="num">${px(a0)} → ${px(a1)}</b><span class="num muted">${isN(p) ? px(p) : ''}</span></div>`; };
+    return `<div class="dvl"><div class="dvh">Giá vốn qua các lần chia${(h.dh || 0) > 0.5 ? ` · giá mua gốc ${px(h.avg)} → sau cổ tức <b>${px(h.avgd)}</b>` : ''}</div>${L.map(row).join('')}
+      <div class="muted dvf">Cột cuối: giá cổ phiếu hôm đó. Ngày không hưởng quyền giá tham chiếu giảm đúng bằng cổ tức nên so với giá vốn sau cổ tức mới công bằng.</div></div>`;
   }
   function watchEdit(t) {
     const w = watch(), tg = (w.targets || {})[t];
@@ -1261,7 +1291,8 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     if (!s) { el.innerHTML = '<div class="card empty">Chưa có dữ liệu danh mục.</div>'; return; }
     const m = s.sum || {}, T = totals(), V = pfView(), cw = canWrite(), df = isN(m.ytd_p) && isN(m.ytd_b) ? m.ytd_p - m.ytd_b : null;
     // 22/11: np = lãi THỰC nếu bán ngay (sau phí bán, thuế bán 0,1%, phí mua chưa ghi) = giá ÷ giá hoà vốn − 1 (máy tính tính sẵn giá hoà vốn)
-    const hold = V.hold.map(h => { const x = quote(h.t), p = isN(x.price) ? x.price : h.price; return Object.assign({}, h, { p, pl: h.avg && isN(p) ? p / h.avg - 1 : null, np: isN(h.be) && h.be > 0 && isN(p) ? p / h.be - 1 : null, day: pctOf(x), val: (p || 0) * h.qty }); }).sort((a, b) => b.val - a.val);
+    const hold = V.hold.map(h => { const x = quote(h.t), p = isN(x.price) ? x.price : h.price, c = cvOf(h); return Object.assign({}, h, { p, cv: c, pl: c.avg && isN(p) ? p / c.avg - 1 : null, np: isN(c.be) && c.be > 0 && isN(p) ? p / c.be - 1 : null, day: pctOf(x), val: (p || 0) * h.qty }); }).sort((a, b) => b.val - a.val);
+    const anyDh = hold.some(h => (h.dh || 0) > 0.5);
     const tot = hold.reduce((a, h) => a + h.val, 0) || 1;
     const lev = isN(T.nav) && T.nav > 0 && isN(T.mv) ? T.mv / T.nav : m.lev;
     const delOf = {}; for (const o of OUTBOX) if (o.op === 'del') delOf[o.id] = 'đang xóa'; else if (o.edit && o.txn) delOf[o.txn.id] = 'đang sửa';
@@ -1278,9 +1309,9 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       ${OUTBOX.length ? `<div class="card"><h2>Chờ máy tính ghi sổ <span class="n">${OUTBOX.length}</span></h2>${OUTBOX.map(o => `<div class="tx"><span class="ty ${o.op === 'del' ? 'SELL' : (o.txn || {}).type || ''}">${o.sl ? 'Hoàn tác' : o.op === 'del' ? 'Xóa' : o.edit ? 'Sửa' : esc(TY[(o.txn || {}).type] || '')}</span><div><b>${esc(opText(o))}</b><small>${o.txn ? 'ngày ' + dm(o.txn.date) + ' · ' : ''}nhập ${dmhm(o.ts)} · ${DIRTY ? 'chưa gửi lên' : 'đã gửi, chờ máy tính'}</small></div>${o.sl ? '<span></span>' : `<button class="btn risk" style="height:34px;padding:0 10px;font-size:13px" data-cancel="${esc(o.oid)}">Hủy</button>`}</div>`).join('')}
         <p class="muted" style="margin:8px 0 0">Máy tính ghi sổ ở lần đồng bộ kế tiếp (máy tính phải đang mở app). Số trên điện thoại đã tạm tính theo các lệnh này.</p></div>` : ''}
       ${(s.notes || []).length ? `<div class="card"><h2>Kỷ luật danh mục – cần để ý</h2>${s.notes.map(n => `<div class="note ${n.lv}"><b>${esc(n.title)}</b>${esc(n.text)}</div>`).join('')}</div>` : ''}
-      <h2 class="h2">Đang nắm giữ · ${hold.length} mã</h2>
-      <div class="list">${hold.map(h => `<div class="row"><button class="rh" data-open="${esc(h.t)}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="tk">${esc(h.t)} <span class="muted" style="font-weight:700">${n1.format(h.val / tot * 100)}%</span>${V.pend[h.t] ? '<em class="pd">⏳ tạm tính</em>' : ''}</div><div class="nm">${n0.format(h.qty)} cp · vốn ${px(h.avg)}${isN(h.bt) ? ` · hoà vốn ${px(h.bt)}` : ''}</div><div class="wbar"><i style="width:${Math.min(100, h.val / tot * 100 * 2.5).toFixed(0)}%"></i></div></div>
-        <div class="pr num"><b class="${ud(h.pl)}">${fm(h.pl)}</b>${isN(h.np) ? `<span class="${ud(h.np)}">thực ${fm(h.np)}</span>` : ''}<span class="${ud(h.day)}">hôm nay ${fm(h.day)}</span></div></button></div>`).join('') || '<div class="empty">Chưa có mã nào.</div>'}</div>
+      <h2 class="h2">Đang nắm giữ · ${hold.length} mã${anyDh ? `<button class="cvt" id="bCv" title="Đổi cách tính giá vốn">Giá vốn: ${CVM === 'adj' ? 'sau cổ tức' : 'giá mua gốc'} ⇄</button>` : ''}</h2>
+      <div class="list">${hold.map(h => `<div class="row"><button class="rh" data-open="${esc(h.t)}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="tk">${esc(h.t)} <span class="muted" style="font-weight:700">${n1.format(h.val / tot * 100)}%</span>${V.pend[h.t] ? '<em class="pd">⏳ tạm tính</em>' : ''}</div><div class="nm">${n0.format(h.qty)} cp · vốn <b class="nmv">${px(h.cv.avg)}</b>${h.cv.adj ? '<span class="dvt">trừ cổ tức</span>' : ''}</div>${isN(h.cv.bt) ? `<div class="nm">hoà vốn ${px(h.cv.bt)}</div>` : ''}<div class="wbar"><i style="width:${Math.min(100, h.val / tot * 100 * 2.5).toFixed(0)}%"></i></div></div>
+        <div class="pr num hp"><b class="${ud(h.pl)}">${fm(h.pl)}</b>${isN(h.np) ? `<span class="${ud(h.np)}">thực ${fm(h.np)}</span>` : ''}<span class="${ud(h.day)}">hôm nay ${fm(h.day)}</span></div></button></div>`).join('') || '<div class="empty">Chưa có mã nào.</div>'}</div>
       ${(s.txs || []).length ? `<div class="card" style="margin-top:12px"><h2>Lệnh gần đây${cw ? ' <span class="n">bấm để sửa / xóa</span>' : ''}</h2>${s.txs.slice(0, TX_ALL ? 20 : 8).map(x => `<button class="tx" ${cw && !x.xl ? `data-tx="${esc(x.id)}"` : 'disabled'} style="color:inherit"><span class="ty ${x.ty}">${esc(TY[x.ty] || x.ty)}</span><div><b>${esc(x.t ? x.t + ' ' : '')}${x.q ? n0.format(x.q) + ' cp' : ''}${x.p ? ' × ' + px(x.p) : ''}${x.a ? ' ' + money(x.a).replace('+', '') : ''}</b><small>${dm(x.d)}/${String(x.d || '').slice(2, 4)}${x.xl ? ' · từ file Excel' : ''}${x.n && !x.xl ? ' · ' + esc(x.n) : ''}${delOf[x.id] ? ' · ⏳ ' + delOf[x.id] : ''}</small></div><span class="muted">${cw && !x.xl ? '›' : ''}</span></button>`).join('')}
         ${s.txs.length > 8 ? `<button class="btn ghost" id="bTxAll" style="width:100%;height:36px;margin-top:8px;font-size:13px">${TX_ALL ? 'Thu gọn ▴' : 'Xem 20 lệnh gần nhất ▾'}</button>` : ''}</div>` : ''}
       ${(s.events || []).length ? `<div class="card"><h2>Sự kiện sắp tới</h2>${s.events.map(e => `<div class="note"><b>${esc(e.t)} · ${esc(dm(e.ex))}${e.h === false ? ' <span class="muted" style="font-weight:700">· đang theo dõi</span>' : ''}</b>${esc(e.title || '')}</div>`).join('')}</div>` : ''}
@@ -2164,6 +2195,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       case 'bTodo': TODO_ALL = !TODO_ALL; renderHome(); return;
       case 'bWorld': WORLD_ALL = !WORLD_ALL; renderHome(); return;
       case 'bTxAll': TX_ALL = !TX_ALL; renderPf(); return;
+      case 'bCv': CVM = CVM === 'adj' ? 'goc' : 'adj'; LS.set('cv', CVM); renderPf(); return;
       case 'bTok': { const v = ($('#tkIn').value || '').trim(); if (v.length < 20) { flash('Mã truy cập chưa đúng – dán lại nhé.', true); return; } CFG = Object.assign({}, CFG, { t: v }); LS.set('cfg', CFG); flash('Đã bật. Giờ có thể thêm mã theo dõi và nhập lệnh trên điện thoại.'); rerender(); if (DIRTY) push(); return; }
       case 'bTheme': { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; LS.set('theme', n); render(true); return; }
       case 'bOut': {
