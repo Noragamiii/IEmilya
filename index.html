@@ -367,6 +367,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
 .sd-kl .g3{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;font-size:13px;margin-top:8px}
 .sd-kl .g3 span{color:var(--tx3)}
 .sd-kl .g3 em{font-style:normal;font-weight:700}.sd-kl .g3 em.bad{color:var(--risk)}.sd-kl .g3 em.good,.sd-kl .g3 em.info{color:var(--pri-ink)}.sd-kl .g3 em.warn{color:var(--warn)}
+.sd-mh .mc{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.sd-mh .mc i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--sf);color:var(--tx2)}.sd-mh .mc i.bad{color:var(--risk)}.sd-mh .mc i.warn{color:var(--warn)}.sd-mh .mc i.good{color:var(--pri-ink)}
 .sd-kl details{margin-top:6px;font-size:13px;color:var(--tx2)}.sd-kl summary{min-height:36px;display:flex;align-items:center;font-weight:700;color:var(--pri-ink)}
 .sd-kl ul{margin:2px 0 4px 18px;padding:0}
 .am .ln{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:13.5px;line-height:1.5}
@@ -1860,12 +1861,12 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       <div class="sd-tb"><button data-sdct>${SD.ct === 'area' ? '▥ Nến' : '〰 Đường'}</button><button data-sdim class="${SD.im ? 'on' : ''}">ƒx Chỉ báo (${SD.inds.length})</button><button data-sddr class="${SD.dr ? 'on' : ''}">✎ Vẽ</button><button data-sdfull aria-label="Toàn màn hình">⤢ Phóng to</button></div>
       <div class="sd-im" id="sdIm" ${SD.im ? '' : 'hidden'}></div>
       <div class="sd-dr" id="sdDr" ${SD.dr ? '' : 'hidden'}></div><div class="sd-hint" id="sdHint"></div>
-      <div id="sdPr"></div><div id="sdKl"></div><div id="sdYn"></div>
+      <div id="sdPr"></div><div id="sdKl"></div><div id="sdMh"></div><div id="sdCb"></div><div id="sdYn"></div>
       <div class="sd-tabs" role="tablist">${[['ob', 'Sổ lệnh'], ['ff', 'Nước ngoài'], ['sg', 'Tín hiệu'], ['in', 'Thông tin']].map(([k, l]) => `<button role="tab" data-sdtab="${k}" class="${SD.tab === k ? 'on' : ''}" aria-selected="${SD.tab === k}">${l}</button>`).join('')}</div>
       <div id="sdTab"></div></div>`;
     $('#sdAct').innerHTML = actions(t, false) || '';
     SD.cv = $('#sdCh .cv');
-    sdHead(); sdTools(); sdKl(); sdYn();
+    sdHead(); sdTools(); sdKl(); sdMh(); sdCb(); sdYn();
   }
   // đợt 65: "Yếu tố ngành" – số liệu ngành gắn với mã (Trạm dữ liệu trên máy tính: app tự đọc nguồn gốc / kho FinSuccess)
   function sdYn() {
@@ -1890,6 +1891,29 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
         ${isN(k.pe) || isN(k.pb) ? `<span>Định giá 5 năm</span><em>P/E phân vị ${pv(k.pe)} · P/B ${pv(k.pb)}</em>` : ''}
         ${k.me ? `<span>Bạn ghi</span><em>${esc(k.me)}${isN(k.mt) ? ' · mục tiêu ' + P(k.mt) : ''}${k.mz ? ' · vùng mua ' + P(k.mz[0]) + '–' + P(k.mz[1]) : ''}</em>` : ''}</div>
       ${(k.diff || []).length ? `<details><summary>Vì sao các trang nói khác nhau?</summary><ul>${k.diff.map(x => `<li>${esc(x)}</li>`).join('')}</ul>Ưu tiên: Danh mục (bao nhiêu) > Doanh nghiệp (có nên sở hữu) > Kỹ thuật (lúc nào). Để tham khảo, không phải khuyến nghị.</details>` : ''}</div>`;
+  }
+  // đợt 94: "Mô hình kinh doanh & độ bền" – bản gọn của thẻ ở máy tính (bctc/bizmodel.mini, gửi kèm ảnh chụp). Mở sẵn câu chốt + nhãn; 3 dòng số nằm sau "Chi tiết".
+  function sdMh() {
+    const el = $('#sdMh'); if (!el || !SD) return;
+    const m = (S().mh || {})[SD.t];
+    if (!m) { el.innerHTML = ''; return; }
+    const tn = x => (x === 'good' || x === 'bad' || x === 'warn' ? x : 'info');
+    el.innerHTML = `<div class="sd-kl sd-mh"><span class="muted" style="font-size:12px">Mô hình kinh doanh · số đến ${esc(m.asof || '')}</span><b class="f ${tn(m.tone)}">${esc(m.head)}</b>
+      <div class="mc">${(m.chips || []).map(c => `<i class="${tn(c[0])}">${esc(c[1])}</i>`).join('')}</div>
+      ${m.cy ? `<div class="mc"><i class="${tn(m.cy[0])}">Chu kỳ mới · ${esc(m.cy[1])}</i>${(m.cy[3] || []).length ? `<i class="warn">${m.cy[3].length} điểm nghi vấn</i>` : ''}</div>
+        <div style="font-size:13px;line-height:1.5;margin-top:6px;color:var(--tx2)">${esc(m.cy[2])}${(m.cy[3] || []).length ? `<br><span class="muted">Cần kiểm trong BCTC: ${m.cy[3].map(esc).join(' · ')}.</span>` : ''}</div>` : ''}
+      ${(m.lines || []).length ? `<details><summary>Chi tiết</summary><div class="g3">${m.lines.map(l => `<span>${esc(l[0])}</span><em style="font-weight:500">${esc(l[1])}</em>`).join('')}</div>Tính từ BCTC nhiều năm, áp cho mọi mã như nhau. Theo ngưỡng, để tham khảo – không phải khuyến nghị.</details>` : ''}</div>`;
+  }
+  // đợt 94: mã CẢNG – dự báo trọng tải tàu ghé (bctc/cangxs.mini): P50 đậm, khoảng P10–P90 bên cạnh; biến động tuyến sau "Chi tiết".
+  function sdCb() {
+    const el = $('#sdCb'); if (!el || !SD) return;
+    const c = (S().cb || {})[SD.t];
+    if (!c || !(c.m || []).length) { el.innerHTML = ''; return; }
+    const mil = v => (isN(v) ? (v / 1e6).toFixed(2).replace('.', ',') : '–'), mo = p => { const a = String(p || '').split('-'); return a.length === 2 ? a[1] + '/' + a[0] : p; };
+    el.innerHTML = `<div class="sd-kl sd-mh"><span class="muted" style="font-size:12px">Cảng · dự báo trọng tải tàu ghé (triệu DWT) · số Cảng vụ đến ${esc(dm(c.asof) || c.asof || '')}</span>
+      <div class="g3" style="grid-template-columns:auto auto minmax(0,1fr)">${c.m.map((w, i) => `<span>${mo(w[0])}${i === 0 ? ' (đang chạy)' : ''}</span><em>${mil(w[2])}</em><span>${mil(w[1])} – ${mil(w[3])}${i === 0 && w[4] ? ' · đã có ' + mil(w[4]) : ''}</span>`).join('')}</div>
+      ${c.head ? `<div class="w" style="margin-top:8px">Tuyến 6 tháng: ${esc(c.head)}</div>` : ''}
+      <details><summary>Chi tiết</summary>${(c.ev || []).length ? `<ul>${c.ev.map(e => `<li>${esc(dm(e[0]) || '')} – ${esc(e[1] || '')}</li>`).join('')}</ul>` : ''}Số đậm = mức giữa (P50); khoảng bên cạnh = 80% khả năng rơi vào (P10–P90). Tính từ nhịp tàu theo tuyến trong số liệu Cảng vụ; tháng càng xa càng rộng. Ước tính, để tham khảo – xem đủ ở máy tính: Cảng biển › Dự báo & tuyến.</details></div>`;
   }
   function sdAlert(open) {
     const el = $('#sdAl'); if (!el || !SD) return; const t = SD.t;
@@ -2346,15 +2370,30 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     else if (k === 'ha') Object.assign(p, { y: init ? R(0, Hh) : Hh + 10, r: R(1.3, 2.4), vy: -R(6, 16), vx: R(-8, 8), tw: R(1.2, 3), al: R(0.5, 0.9) });
     else Object.assign(p, { r: k === 'thu' ? R(4, 6.5) : R(3, 5.5), vy: R(24, 52), vx: R(-14, 14), va: R(-1.8, 1.8), al: R(0.5, 0.85), c: pick(k === 'thu' ? ['#d9822b', '#c2571a', '#e0b23c'] : k === 'tet' ? ['#f7a8c0', '#f48fb1', '#ffd24d'] : ['#f9c6d6', '#fbd9e3', '#b9e2a8']) });
     return p; }
+  /* đợt 97b: hạt KHÔNG đè lên số – mỗi 0,5 giây chụp lại vị trí các thẻ / bảng / thanh đang thấy; hạt nằm trong các ô đó thì không vẽ (như rơi phía sau thẻ) */
+  let MK = [], mkT = 0;
+  function mask() { const out = []; const put = e => { if (out.length > 90) return; const r = e.getBoundingClientRect(); if (r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < Hh) out.push([r.left - 3, r.top - 3, r.right + 3, r.bottom + 3]); };
+    /* mọi khối con của mục đang mở đều được che (không phụ thuộc tên lớp); khối chỉ là vỏ bọc trong suốt có ≥ 2 con thì che từng con để khe giữa các thẻ vẫn có hạt */
+    const bare = e => { if (e.children.length < 2) return false; const cs = getComputedStyle(e); return (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent') && cs.backgroundImage === 'none' && parseFloat(cs.borderTopWidth) === 0 && cs.boxShadow === 'none'; };
+    document.querySelectorAll('section[id^="p-"]:not([hidden])').forEach(s => { for (const c of s.children) { if (bare(c)) { for (const d of c.children) put(d); } else put(c); } });
+    document.querySelectorAll('.card,table,nav,header,.blk,.sheet,.sd-kl,h1,h2,.h3').forEach(put);
+    MK = out; }
+  /* đợt 97d: mờ DẦN khi tới gần thẻ (từ 26 px), không tắt phụt ở mép */
+  const FADE = 26;
+  const clearOf = p => { let best = FADE; for (let i = 0; i < MK.length; i++) { const m = MK[i]; const dx = p.x < m[0] ? m[0] - p.x : p.x > m[2] ? p.x - m[2] : 0, dy = p.y < m[1] ? m[1] - p.y : p.y > m[3] ? p.y - m[3] : 0;
+      if (dx >= best || dy >= best) continue; const d = dx && dy ? Math.hypot(dx, dy) : dx + dy; if (d < best) { best = d; if (!d) break; } } return best / FADE; };
   function tick(t) {
     raf = 0; if (busy()) { if (ctx) ctx.clearRect(0, 0, W, Hh); return; }
-    if (t - lastT < 33) { raf = requestAnimationFrame(tick); return; }
-    const dt = Math.min(0.05, (t - lastT) / 1000 || 0.033), k = season(), n = want(), D = H.dataset.theme === 'dark'; lastT = t;
+    if (t - mkT > 500) { mkT = t; try { mask(); } catch (e) { MK = []; } }
+    if (t - lastT < 15) { raf = requestAnimationFrame(tick); return; }
+    const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016), k = season(), n = want(), D = H.dataset.theme === 'dark'; lastT = t;
     if (P.length < n && Math.random() < 0.3) P.push(mk(k, false));
     ctx.clearRect(0, 0, W, Hh);
     for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.y += p.vy * dt; p.x += (p.vx + Math.sin(t / 1000 * p.sw + p.a * 3) * 12) * dt; if (p.va) p.a += p.va * dt;
       if (p.y > Hh + 20 || p.y < -24 || p.k !== k || P.length > n + 2) { P.splice(i, 1); continue; }
-      ctx.globalAlpha = p.al;
+      { const tg = clearOf(p); p.vis = p.vis == null ? tg : p.vis + (tg - p.vis) * Math.min(1, dt * 9); }
+      if (p.vis < 0.03) continue;
+      ctx.globalAlpha = p.al * p.vis;
       if (p.k === 'dong') { const c = D ? '#fff' : '#4f86cf'; ctx.fillStyle = c; ctx.strokeStyle = c; if (p.r < 2.4) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); } else { ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.beginPath(); for (let j = 0; j < 3; j++) { const a = p.a + j * 1.0472, dx = Math.cos(a) * p.r * 1.7, dy = Math.sin(a) * p.r * 1.7; ctx.moveTo(p.x - dx, p.y - dy); ctx.lineTo(p.x + dx, p.y + dy); } ctx.stroke(); } }
       else if (p.k === 'ha') { ctx.globalAlpha *= 0.55 + 0.45 * Math.sin(t / 1000 * p.tw + p.a); ctx.fillStyle = D ? '#ffe08a' : '#f0a020'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
       else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * (p.k === 'thu' ? 0.45 : 0.6), 0, 0, 6.2832); ctx.fill(); ctx.restore(); } }
