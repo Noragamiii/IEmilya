@@ -628,6 +628,34 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     if (method === 'GET') LS.set('etag', r.headers.get('ETag') || '');
     return method === 'GET' ? r.json() : true;
   }
+  /* đợt 100e (10/12/2026): MANG SỔ SANG MÁY KHÁC BẰNG TỆP. Người dùng: "điện thoại cũng có thể xuất file danh mục để update sang được máy khác" (máy công ty bị chặn GitHub).
+   * Mỗi máy tính đã đưa sổ của mình lên Gist ở dạng chữ QLDMSO1 đã mã hoá (pm/somay.gist_sync: so-may-chinh.json / so-may-phu.json). Điện thoại chỉ TẢI nguyên văn tệp đó rồi
+   * lưu / chia sẻ thành .txt – đúng khuôn mà nút "Nhận file đồng bộ" trên máy tính đọc (pm/somay.parse_text). Không giải mã, không sửa nội dung, không ghi gì lên Gist. */
+  const SO_F = { chinh: ['so-may-chinh.json', 'máy chính (máy đọc email)', 'may-chinh'], phu: ['so-may-phu.json', 'máy phụ', 'may-phu'] };
+  function soCheck(text) {
+    const m = /QLDMSO1\s+([0-9a-f]{8})\s+(\d+)\s*\/\s*(\d+)\s+(\d+)\s+/.exec(text || '');
+    if (!m) return null;
+    return { id: m[1], need: +m[4], ok: text.slice(m.index + m[0].length).replace(/[^A-Za-z0-9+/=]/g, '').length >= +m[4] };
+  }
+  function soName(role, d) { const p2 = n => String(n).padStart(2, '0'); return `So-${SO_F[role][2]}-tai-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.txt`; }
+  async function soExport(role) {
+    if (!CFG) throw new Error('Điện thoại này chưa cài đặt đồng bộ');
+    const h = { Accept: 'application/vnd.github+json' };
+    if (CFG.t) h.Authorization = 'Bearer ' + CFG.t;
+    const r = await fetch('https://api.github.com/gists/' + encodeURIComponent(CFG.g), { headers: h, cache: 'no-store' });   // gọi riêng, không đụng ETag của ảnh chụp
+    if (!r.ok) throw new Error(r.status === 403 ? 'GitHub tạm giới hạn số lần gọi – thử lại sau ít phút' : 'GitHub trả lỗi ' + r.status);
+    const f = ((await r.json()).files || {})[SO_F[role][0]];
+    if (!f) throw new Error(`Trên Gist chưa có sổ của ${SO_F[role][1]} – ở máy đó mở Danh mục → Cài đặt → Đồng bộ sổ giữa 2 máy và đồng bộ một lần`);
+    const text = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content, k = soCheck(text);
+    if (!k || !k.ok) throw new Error('Tệp sổ trên Gist bị thiếu / sai khuôn – đồng bộ lại ở máy tính rồi thử lại');
+    const name = soName(role, new Date()), file = new File([text], name, { type: 'text/plain' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); return name; } catch (e) { if (e && e.name === 'AbortError') return ''; }   // người dùng tự đóng bảng chia sẻ; lỗi khác → thử tải xuống
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    return name;
+  }
   async function pull() {
     if (LOCAL && !CFG) {
       const r = await fetch('/api/sync/snapshot', { cache: 'no-store' }); if (!r.ok) throw new Error('App trên máy tính chưa chạy');
@@ -1300,7 +1328,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     el.innerHTML = `<div class="card"><h2>${esc(s.name || 'Danh mục')} · tài sản ròng</h2>
         <div class="big num">${isN(T.nav) ? NF(T.nav >= 1e9 ? 3 : 1).format(T.nav >= 1e9 ? T.nav / 1e9 : T.nav / 1e6) : '–'}<small>${T.nav >= 1e9 ? 'tỷ' : 'triệu'}</small></div>
         <div class="kp num"><div><small>${T.live ? 'Hôm nay' : 'Phiên ' + dm(m.last)}</small><b class="${ud(T.day_pct)}">${fm(T.day_pct, 2)}</b><span>${money(T.day_chg)}</span></div>
-          <div><small>Từ đầu năm</small><b class="${ud(m.ytd_p)}">${fm(m.ytd_p)}</b><span>${esc(m.bench === 'VNINDEX' ? 'VNI' : m.bench || 'chỉ số')} ${fm(m.ytd_b)}</span></div>
+          <div><small>Từ đầu năm</small><b class="${ud(m.ytd_p)}">${fm(m.ytd_p)}</b><span>${isN(m.ytd_amt) ? `<i class="${ud(m.ytd_amt)}" style="font-style:normal">${m.ytd_amt >= 0 ? '+' : '−'}${vnd(Math.abs(m.ytd_amt))}</i> · ` : ''}${esc(m.bench === 'VNINDEX' ? 'VNI' : m.bench || 'chỉ số')} ${fm(m.ytd_b)}</span></div>
           <div><small>So với chỉ số</small><b class="${ud(df)}">${isN(df) ? (df >= 0 ? '+' : '−') + n1.format(Math.abs(df * 100)) + ' đ%' : '–'}</b><span>${isN(df) ? (df >= 0 ? 'đang hơn' : 'đang kém') : ''}</span></div>
           <div><small>Tiền mặt</small><b>${isN(T.cash) ? money(T.cash).replace('+', '') : '–'}</b><span>${isN(T.cash) && isN(T.nav) && T.nav > 0 ? n0.format(T.cash / T.nav * 100) + '% tài sản' : ''}</span></div>
           <div><small>Nợ margin</small><b class="${T.margin > 0 ? 'd' : ''}">${isN(T.margin) && T.margin > 0 ? money(T.margin).replace('+', '') : '0'}</b><span>đòn bẩy ×${isN(lev) ? n2.format(lev) : '–'}</span></div>
@@ -1471,6 +1499,10 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="bSync" style="flex:1">⟳ Tải lại</button>${DIRTY ? '<button class="btn ghost" id="bPush" style="flex:1">Gửi lại thay đổi</button>' : ''}<button class="btn ghost" id="bTheme" style="flex:1">${document.documentElement.dataset.theme === 'dark' ? 'Nền sáng' : 'Nền tối'}</button></div>
         ${LOCAL && !CFG ? '<p class="muted" style="margin:10px 0 0">Đây là bản xem thử trên máy tính (đọc / ghi thẳng vào app). Trên điện thoại trang đi qua Gist.</p>' : '<button class="btn risk" id="bOut" style="width:100%;margin-top:8px">Xóa dữ liệu khỏi điện thoại này</button>'}</div>
       ${CFG && !canWrite() ? `<div class="card set"><h2>Bật quyền sửa (thêm mã, nhập lệnh)</h2><p style="margin:0;color:var(--tx2)">Cách 1: trên máy tính tick «Cho phép điện thoại sửa» rồi lấy lại đường dẫn cài đặt, mở trên điện thoại. Cách 2: dán mã truy cập GitHub (quyền Gist) – mã chỉ lưu trong điện thoại này, không gửi đi đâu ngoài github.com.</p><label for="tkIn">Mã truy cập GitHub</label><input id="tkIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="bTok">Bật quyền sửa</button></div>` : ''}
+      ${CFG ? `<div class="card"><h2>Mang sổ danh mục sang máy khác</h2>
+        <p style="margin:0 0 10px;color:var(--tx2)">Tải tệp sổ (đã mã hoá bằng mật khẩu đồng bộ) về điện thoại rồi gửi sang máy tính kia qua Zalo, email, cáp… Ở máy nhận: <b>Danh mục → Cài đặt → Đồng bộ sổ giữa 2 máy → Nhận file đồng bộ</b> – app cho xem trước rồi mới áp dụng.</p>
+        <div style="display:flex;gap:8px"><button class="btn" id="bSoC" style="flex:1">Tệp sổ máy chính</button><button class="btn ghost" id="bSoP" style="flex:1">Tệp sổ máy phụ</button></div>
+        <p class="muted" style="margin:10px 0 0;font-size:12.5px">${s && s.so ? `Máy tính đẩy ảnh chụp này đưa sổ lên lần cuối ${dmhm(s.so[0])} · ${n0.format(s.so[1])} lệnh. ` : ''}Tệp là bản máy tính đưa lên Gist lần gần nhất; lệnh nhập trên điện thoại mà máy tính chưa nhận thì chưa có trong tệp. Điện thoại chỉ chuyển tệp, không mở nội dung.</p></div>` : ''}
       <div class="card" id="mfxBox"></div>
       <div class="card"><h2>7 nguyên tắc của mình</h2>${RULES.map((r, i) => `<div class="rule"><span>${i + 1}</span><b>${r[0]}.</b> ${r[1]}</div>`).join('')}</div>
       <p class="muted" style="margin:0 4px">[${APPV}] Emilya chỉ hiển thị số liệu app đã tính – không phải lời khuyên mua bán.</p>`;
@@ -1893,6 +1925,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
       ${(k.diff || []).length ? `<details><summary>Vì sao các trang nói khác nhau?</summary><ul>${k.diff.map(x => `<li>${esc(x)}</li>`).join('')}</ul>Ưu tiên: Danh mục (bao nhiêu) > Doanh nghiệp (có nên sở hữu) > Kỹ thuật (lúc nào). Để tham khảo, không phải khuyến nghị.</details>` : ''}</div>`;
   }
   // đợt 94: "Mô hình kinh doanh & độ bền" – bản gọn của thẻ ở máy tính (bctc/bizmodel.mini, gửi kèm ảnh chụp). Mở sẵn câu chốt + nhãn; 3 dòng số nằm sau "Chi tiết".
+  // đợt 100e (10/12/2026): người dùng – "phân tích chuyên sâu đừng đưa lên điện thoại, điện thoại chỉ gồm tổng quan + kết luận chính" → gỡ radar, "cái có tên", kịch bản (thêm ở 100c); xem đủ ở máy tính.
   function sdMh() {
     const el = $('#sdMh'); if (!el || !SD) return;
     const m = (S().mh || {})[SD.t];
@@ -2214,6 +2247,11 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     switch (b.id) {
       case 'bSync': case 'bSync2': case 'bSync3': b.disabled = true; LS.del('etag'); await refresh(true); liveBad = 0; live(); return;
       case 'bPush': await push(); return;
+      case 'bSoC': case 'bSoP': {
+        b.disabled = true;
+        try { const nm = await soExport(b.id === 'bSoC' ? 'chinh' : 'phu'); if (nm) flash('Đã lấy tệp ' + nm + ' – gửi sang máy kia rồi bấm «Nhận file đồng bộ».'); } catch (e) { flash(e.message || String(e), true); }
+        b.disabled = false; return;
+      }
       case 'bSort': SORT = ({ def: 'up', up: 'dn', dn: 'az', az: 'def' })[SORT]; LS.set('sort', SORT); LSIG = ''; renderBoard(); return;
       case 'bRecClr': if (confirm('Xóa lịch sử tra mã trên điện thoại này?')) { RECENT = []; LS.set('recent', RECENT); OPENROW = ''; rerender(); } return;
       case 'bTodo': TODO_ALL = !TODO_ALL; renderHome(); return;
