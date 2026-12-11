@@ -310,6 +310,13 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--sf);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{position:relative;flex:1;border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--tx3);padding:0}
 .tabs button svg{width:23px;height:23px}
+@media (max-width:420px){.tabs button{font-size:10.5px}}
+/* mục Research (đợt 101c): kết quả tab Chuyên viên – chỉ kết luận, mỗi mã một khối ngắn */
+.cvr{padding:10px 0;border-top:1px solid var(--bd)}.cvr:first-of-type{border-top:0;padding-top:2px}
+.cvr .hd{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cvr .hd b{font-size:16px}.cvr .hd .sc{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--tx3)}
+.cvr .ms{font-size:12.5px;color:var(--tx2);margin-top:3px;line-height:1.45}.cvr .ac{font-size:12.5px;margin-top:3px;line-height:1.45;color:var(--tx2)}.cvr .ac b{color:var(--tx);display:inline}
+.cvd{font-size:14px;line-height:1.5;margin:0}.cvg{margin:6px 0 0;padding-left:20px;font-size:12.5px;line-height:1.6;color:var(--tx2)}
+details.cvm>summary{font-size:13px;font-weight:800;color:var(--pri-ink);padding:8px 0 2px;cursor:pointer}
 .tabs button.on{color:var(--tx)}
 .tabs button.on svg{color:var(--brand-line)}
 .tabs button sup{position:absolute;top:7px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--risk);color:#fff;font-size:10px;font-weight:800;line-height:16px;padding:0 4px}
@@ -434,6 +441,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   <section id="p-pf" hidden></section>
   <section id="p-news" hidden></section>
   <section id="p-ops" hidden></section>
+  <section id="p-cv" hidden></section>
   <section id="p-me" hidden></section>
   <section id="p-setup" hidden></section>
 </div>
@@ -444,6 +452,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   <button data-p="pf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/></svg>Danh mục<sup id="outN" hidden></sup></button>
   <button data-p="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>Tin</button>
   <button data-p="ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M9.5 9.5v10M14.5 9.5v10"/></svg>Số liệu</button>
+  <button data-p="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/><path d="M8.3 11.2l1.8 1.8 3.2-3.6"/></svg>Research</button>
   <button data-p="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Emilya</button>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="pane" id="pane" role="dialog" aria-modal="true"></div></div>
@@ -550,7 +559,7 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
   if (!Array.isArray(RECENT)) { RECENT = (LS.get('peek', []) || []).slice(0, RECENT_MAX); LS.set('recent', RECENT); LS.del('peek'); }
   let Q = {}, QT = {}, QTS = 0, QSRC = '', IDXL = {}, IDXT = 0, LIVE_OK = null, MA = null, MSG = null;
   let PAGE = LS.get('page', 'home'), VIEW = LS.get('view', 'watch'), SORT = LS.get('sort', 'def'), OPENROW = '', SHEET = null, PUSHING = false, PUSHERR = '', ACKMSG = '';
-  if (!['home', 'board', 'pf', 'news', 'ops', 'me'].includes(PAGE)) PAGE = 'home';
+  if (!['home', 'board', 'pf', 'news', 'ops', 'cv', 'me'].includes(PAGE)) PAGE = 'home';
   if (!['watch', 'held', 'find'].includes(VIEW)) VIEW = 'find';
   const canWrite = () => LOCAL || !!(CFG && CFG.t);
   const session = () => {
@@ -1391,6 +1400,26 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     return (D.some(oxVm) ? `<div class="ox-seg"><button data-oxg="dn" class="${G === 'dn' ? 'on' : ''}">Doanh nghiệp</button><button data-oxg="vm" class="${G === 'vm' ? 'on' : ''}">Vĩ mô</button></div>` : '')
       + `<div class="ox-chips">${L.map(x => { const y = (it[x.t] || {}).y; return `<button data-oxt="${esc(x.t)}" class="${x.t === OXT ? 'on' : ''}">${esc(x.lb || x.t)}${isN(y) ? `<small class="${x.t === OXT ? '' : ud(y)}">${fm(y, 0)}</small>` : ''}</button>`; }).join('')}</div>`;
   }
+  /* ------------------------------------------------------------------ RESEARCH (đợt 101c): kết quả tab Chuyên viên của máy tính – mục riêng, chỉ kết luận.
+     Người dùng: "thông báo kết quả research lên điện thoại, nhưng đừng tích hợp vào một trang nào đó – bị dài quá". Hồ sơ, bảng dẫn chứng, phản biện KHÔNG đưa lên đây. */
+  function renderCv() {
+    const c = S().cv, el = $('#p-cv');
+    if (!c || !(c.rows || []).length) { el.innerHTML = `<div class="card"><h2>Research · đề cử nghiên cứu</h2><p class="muted">Chưa có dữ liệu – cần bản app mới trên máy tính (Cơ hội › Chuyên viên), rồi đồng bộ lại.</p></div>`; return; }
+    const G = c.g || [], N = c.n || [], tg = x => (x === 'good' ? 'good' : x === 'bad' ? 'bad' : x === 'warn' ? 'warn' : x === 'info' ? 'info' : '');
+    const row = x => `<div class="cvr"><div class="hd"><b>${esc(x.t)}</b>${x.h ? '<span class="tag info">đang giữ</span>' : ''}${x.u ? '<span class="tag good">đã hiểu</span>' : ''}<span class="tag ${tg(x.pt)}">giá ${esc(String(x.pv || '–').toLowerCase())}</span><span class="sc">${isN(x.p) ? x.p : '–'}/${G.length} cổng</span></div>
+        ${(x.m || []).length ? `<div class="ms">Thiếu: <b>${x.m.map(i => esc(G[i] || '')).join(', ')}</b>${x.w ? ' – ' + esc(x.w) : ''}</div>` : (x.w ? `<div class="ms">${esc(x.w)}</div>` : '')}
+        <div class="ac">App: <b>${esc(x.a || '–')}</b></div></div>`;
+    const R = c.rows, full = R.filter(x => x.c === 'f'), near = R.filter(x => x.c === 'n'), far = R.filter(x => x.c !== 'f' && x.c !== 'n');   // 'f' = qua đủ mọi cổng · 'n' = thiếu đúng một cổng · 'r' = còn lại (mã đang giữ / đã đánh dấu)
+    const fold = (L, k) => (L.length <= k ? L.map(row).join('') : L.slice(0, k).map(row).join('') + `<details class="cvm"><summary>Xem thêm ${L.length - k} mã</summary>${L.slice(k).map(row).join('')}</details>`);
+    el.innerHTML = `<div class="card"><h2>Research · kỷ luật hôm nay</h2><p class="cvd">${esc(c.disc || '')}</p>
+        <div class="chips"><span class="tag good">Qua đủ ${G.length} cổng: ${isN(N[1]) ? N[1] : full.length}</span><span class="tag ${N[2] ? 'good' : ''}">giá không đắt: ${isN(N[2]) ? N[2] : '–'}</span><span class="tag info">thiếu một cổng: ${isN(N[3]) ? N[3] : near.length}</span><span class="tag">${isN(N[0]) ? N[0] : '–'} mã đã chấm</span></div></div>
+      <div class="card"><h2>Đề cử nghiên cứu <span class="n">${full.length}</span></h2>${full.length ? fold(full, 8) : '<p class="muted">Hôm nay không có mã nào qua đủ mọi cổng – đứng ngoài cũng là một vị thế.</p>'}</div>
+      <div class="card"><h2>Thiếu đúng một cổng <span class="n">${near.length}</span></h2>${near.length ? fold(near, 6) : '<p class="muted">Không có.</p>'}</div>
+      ${far.length ? `<div class="card"><h2>Mã đang giữ thiếu từ hai cổng <span class="n">${far.length}</span></h2>${fold(far, 4)}<p class="muted" style="margin:8px 0 0">Không có nghĩa là phải bán – chỉ là mã đó không thuộc kiểu "tăng trưởng bền".</p></div>` : ''}
+      <div class="card"><h2>${G.length} cổng là gì</h2><ol class="cvg">${G.map(g => `<li>${esc(g)}</li>`).join('')}</ol>
+        <p class="muted" style="margin:8px 0 0">"Đề cử nghiên cứu" = đáng đọc trước, không phải khuyến nghị mua; dòng "App" là nhãn chính thức của bộ máy quyết định. Hồ sơ từng mã (bảng dẫn chứng nhiều năm, phản biện, việc cần tự kiểm) xem trên máy tính: Cơ hội › Chuyên viên. Theo ngưỡng, để tham khảo.</p></div>`;
+  }
+
   function renderOps() {
     const o = S().ops || {}, D = o.det || [], el = $('#p-ops');
     if (!D.length) { el.innerHTML = `<div class="card"><h2>Số liệu tháng</h2><p class="muted">Chưa có dữ liệu – mở trang "Số liệu tháng" trên máy tính (bấm "Cập nhật tất cả số liệu") rồi đồng bộ lại.</p></div>`; return; }
@@ -1524,10 +1553,10 @@ table.ox tr.tot td{font-weight:800;border-bottom:0;background:var(--sf2)}table.o
     $('#p-setup').hidden = !need; $('#tabs').hidden = need;
     $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === PAGE));
     head(); renderSyn();
-    if (need) { ['home', 'board', 'pf', 'news', 'ops', 'me'].forEach(p => { $('#p-' + p).hidden = true; }); renderSetup(); return; }
+    if (need) { ['home', 'board', 'pf', 'news', 'ops', 'cv', 'me'].forEach(p => { $('#p-' + p).hidden = true; }); renderSetup(); return; }
     if (typing() && !force) return;                    // đang gõ dở (ghi chú, giá chờ mua…) → không vẽ lại kẻo mất chữ
-    ['home', 'board', 'pf', 'news', 'ops', 'me'].forEach(p => { $('#p-' + p).hidden = PAGE !== p; });
-    if (PAGE === 'home') renderHome(); else if (PAGE === 'board') renderBoard(); else if (PAGE === 'pf') renderPf(); else if (PAGE === 'news') renderNews(); else if (PAGE === 'ops') renderOps(); else renderMe();
+    ['home', 'board', 'pf', 'news', 'ops', 'cv', 'me'].forEach(p => { $('#p-' + p).hidden = PAGE !== p; });
+    if (PAGE === 'home') renderHome(); else if (PAGE === 'board') renderBoard(); else if (PAGE === 'pf') renderPf(); else if (PAGE === 'news') renderNews(); else if (PAGE === 'ops') renderOps(); else if (PAGE === 'cv') renderCv(); else renderMe();
     if (PAGE !== 'home') { const nT = todoList().filter(x => x.p >= 0.85).length; $('#todoN').hidden = !nT; $('#todoN').textContent = nT; }
   }
 
