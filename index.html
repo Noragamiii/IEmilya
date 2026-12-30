@@ -353,6 +353,7 @@ body:not(.hm) .gq input{height:40px;font-size:15px;border-color:var(--bd);backgr
 .tabs button{font-size:12px;min-height:58px}.tabs button svg{width:24px;height:24px}
 .card h2{flex-wrap:wrap}.card h2 button.lk{white-space:nowrap}
 /* khối gập: tiêu đề + một dòng tóm tắt, bấm để mở (data-fk giữ trạng thái khi vẽ lại) */
+#pg .h2{scroll-margin-top:58px}.vmk{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd);border-radius:0;padding:9px 0;font:inherit;color:inherit;cursor:pointer}.vmk b{display:block;font-size:14.5px}.vmk span{display:block;margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--tx2)}
 details.fold{border-bottom:1px solid var(--bd)}details.fold:last-child{border-bottom:0}
 details.fold>summary{position:relative;list-style:none;cursor:pointer;min-height:44px;padding:11px 28px 11px 0;font-size:14px;font-weight:700;line-height:1.4}details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"";position:absolute;right:6px;top:17px;width:8px;height:8px;border-right:2px solid var(--tx3);border-bottom:2px solid var(--tx3);transform:rotate(45deg);transition:transform .15s}details.fold[open]>summary::after{transform:rotate(-135deg);top:21px}
@@ -638,7 +639,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const rid = p => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 7);
   const LS = { get(k, d) { try { const v = localStorage.getItem('qm-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('qm-' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }, del(k) { try { localStorage.removeItem('qm-' + k); } catch (e) { /* bỏ qua */ } } };
-  const APPV = 'bản 27/12 v20';
+  const APPV = 'bản 31/12 v21';
   const RECENT_MAX = 10;              // Tra mã: chỉ giữ 10 mã tra gần nhất
   const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // xem thử trên máy tính: đọc thẳng app, không cần Gist
   const th = LS.get('theme', '') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -1416,7 +1417,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     if (v === 'all') return sg + opsList(o, D);
     const L = D.filter(c => (v === 'vm') === oxVm(c)), it = {}; for (const x of o.it || []) it[x.t] = x; if (!L.length) return sg + none('Chưa có số');
     if (!L.some(c => c.t === OXT)) { OXT = L[0].t; OXM = 0; }
-    return sg + `<div class="flt">${L.map(x => { const y = (it[x.t] || {}).y; return `<button data-oxt="${esc(x.t)}" class="${x.t === OXT ? 'on' : ''}">${esc(x.lb || x.t)}${isN(y) ? `<small>${fm(y, 0)}</small>` : ''}</button>`; }).join('')}</div>` + opsDet(o, D.find(x => x.t === OXT));
+    /* đợt 148: bảy câu kết luận vĩ mô (máy tính viết sẵn) đứng trước; bấm một câu thì bảng tháng bên dưới chuyển sang nhóm đó */
+    const VM = v === 'vm' && o.vm && (o.vm.l || []).length ? o.vm : null, NH = { 'Tăng trưởng, sản xuất': 'VM_SX', 'Ngân sách, đầu tư công': 'VM_DT', FDI: 'VM_FDI', 'Xuất nhập khẩu': 'VM_XNK', 'Giá cả': 'VM_GIA', 'Tiền tệ': 'VM_TT', 'Tiêu dùng, du lịch, vận tải': 'VM_GIA' };
+    const kl = VM ? `<h2 class="h2" style="margin-top:2px">Vĩ mô đang thế nào${VM.k ? `, số tới ${opPer(VM.k)}` : ''}</h2><div class="card" style="padding:4px 14px">${VM.l.map((x, i) => `<button class="vmk"${i ? '' : ' style="border-top:0"'}${NH[x[0]] ? ` data-oxt="${NH[x[0]]}"` : ''}><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('')}</div><h2 class="h2">Số từng tháng</h2>` : '';
+    return sg + kl + `<div class="flt">${L.map(x => { const y = (it[x.t] || {}).y; return `<button data-oxt="${esc(x.t)}" class="${x.t === OXT ? 'on' : ''}">${esc(x.lb || x.t)}${isN(y) ? `<small>${fm(y, 0)}</small>` : ''}</button>`; }).join('')}</div>` + opsDet(o, D.find(x => x.t === OXT));
   }
   function opRow(x) {
     const sp = x.sp || [], m = Math.max(...sp, 1e-9), w = 4, g = 1.5, rn = x.rn && isN(x.rn.y), has = ((S().ops || {}).det || []).some(c => c.t === x.t), nm = String(x.m || '').replace(/ \(.*\)$/, '').replace(new RegExp('^Tổng ' + x.t + '$|^Tổng$'), '');
@@ -1844,7 +1848,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const chg = (a, b) => m.ab ? (isN(a) && isN(b) ? `<span class="${ud(a - b)}">${a - b >= 0 ? '+' : ''}${fv(a - b)}${u === '%' ? ' đ' : ''}</span>` : '–') : (() => { const g = pc(a, b); return g == null ? '–' : `<span class="${ud(g)}">${fm(g)}</span>`; })();
     let rows = '', sa = 0, sb = 0, okSum = m.kd === 'flow', lastFull = 0;
     // 23/11 (g): gãy chuỗi (VD Cảng vụ Đồng Nai thôi khai sà lan từ T7/2026) → 12 tháng từ mốc ghi "không so"
-    const bkEnd = m.bk ? (+m.bk.slice(0, 4) + 1) + m.bk.slice(4) : null, isBk = p => m.bk && p >= m.bk && p < bkEnd;
+    const bk = m.bk || m.bk2, bkEnd = bk ? (+bk.slice(0, 4) + 1) + bk.slice(4) : null, isBk = p => bk && p >= bk && p < bkEnd;
+    const cbo = p => (m.cb && isN(m.cb[p]) ? m.cb[p] : null), chgP = (p, a, b) => (isN(a) && cbo(p) != null ? `<span class="${ud(cbo(p))}">${fm(cbo(p))}</span>` : chg(a, b));      // đợt 148: tỷ lệ cơ quan thống kê công bố thắng số tự chia
     for (let i = 1; i <= n; i++) {
       const a = V[key(Y, i)], b = V[key(Y - 1, i)], isRun = run && run.p === key(Y, i);
       if (!isN(a) && !isN(b)) continue;
@@ -1853,8 +1858,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
         const ly = isN(run.y) ? a / (1 + run.y) : null;
         cell = `<td>${fv(b)}${isN(ly) ? `<small>cùng kỳ ${esc(run.c || '')}: ${fv(ly)}</small>` : ''}</td><td><b>${fv(a)}</b><small>▸ tới nay ${esc(run.c || '')}</small></td><td>${isBk(key(Y, i)) ? '<small>không so</small>' : isN(run.y) ? `<span class="${ud(run.y)}">${fm(run.y)}</span>` : '–'}</td>`;
       } else {
-        cell = `<td class="${E[key(Y - 1, i)] ? 'e' : ''}">${fv(b)}</td><td class="${E[key(Y, i)] ? 'e' : ''}">${isN(a) ? '<b>' + fv(a) + '</b>' : '–'}</td><td>${isBk(key(Y, i)) ? '<small>không so</small>' : chg(a, b)}</td>`;
-        if (isN(a)) { lastFull = i; if (isN(b) && !isBk(key(Y, i))) { sa += a; sb += b; } else okSum = false; }
+        cell = `<td class="${E[key(Y - 1, i)] ? 'e' : ''}">${fv(b)}</td><td class="${E[key(Y, i)] ? 'e' : ''}">${isN(a) ? '<b>' + fv(a) + '</b>' : '–'}</td><td>${isBk(key(Y, i)) ? '<small>không so</small>' : chgP(key(Y, i), a, b)}</td>`;
+        if (isN(a)) { lastFull = i; if (isN(b) && !isBk(key(Y, i))) { sa += a; sb += cbo(key(Y, i)) != null ? a / (1 + cbo(key(Y, i))) : b; } else okSum = false; }
       }
       rows += `<tr class="${key(Y, i) === last ? 'cur' : ''}"><td>${lab(i)}</td>${cell}</tr>`;
     }
@@ -1864,7 +1869,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const lf = [...m.r].reverse().find(r => !(run && r[0] === run.p) && !(m.u === '%' && r[2])), lfp = lf && lf[0];
     const ly0 = lfp && V[(+lfp.slice(0, 4) - 1) + lfp.slice(4)];
     const per = p => !p ? '' : /Q/.test(p) ? p.slice(5) + '/' + p.slice(0, 4) : 'T' + (+p.slice(5)) + '/' + p.slice(0, 4);
-    const sum = `<div class="ox-sum"><div><small>${q ? 'Quý' : 'Tháng'} gần nhất · ${per(lfp)}</small><b>${fv(lf && lf[1])}</b> <small style="display:inline">${esc(unitS)}</small><br>${isBk(lfp) ? '<small style="display:inline">không so cùng kỳ (đổi cách khai)</small>' : chg(lf && lf[1], ly0) + ' <small style="display:inline">so cùng kỳ</small>'}</div>`
+    const sum = `<div class="ox-sum"><div><small>${q ? 'Quý' : 'Tháng'} gần nhất · ${per(lfp)}</small><b>${fv(lf && lf[1])}</b> <small style="display:inline">${esc(unitS)}</small><br>${isBk(lfp) ? '<small style="display:inline">không so cùng kỳ (đổi cách khai)</small>' : chgP(lfp, lf && lf[1], ly0) + ' <small style="display:inline">so cùng kỳ</small>'}</div>`
       + (run ? `<div><small>Tháng đang chạy · ${esc(run.c || '')}</small><b>${fv(V[run.p])}</b><br>${isN(run.y) ? `<span class="${ud(run.y)}">${fm(run.y)}</span>` : '–'} <small style="display:inline">so cùng số ngày</small></div>`
         : tot ? `<div><small>Lũy kế ${q ? 'Q' : 'T'}1–${q ? 'Q' : 'T'}${lastFull}/${Y}</small><b>${fv(sa)}</b><br>${chg(sa, sb)} <small style="display:inline">cùng kỳ</small></div>` : m.kd === 'ratio' && isN(ly0) ? `<div><small>Cùng kỳ năm trước</small><b>${fv(ly0)}</b> <small style="display:inline">${esc(unitS)}</small></div>`
         : `<div><small>${m.kd === 'flow' ? 'Lũy kế' : 'Loại số'}</small><b style="font-size:13px">${m.kd === 'flow' ? 'chưa đủ số cùng kỳ' : m.kd === 'cum' ? 'Đã là số lũy kế từ đầu năm' : m.kd === 'stock' ? 'Số cuối kỳ' : 'Tỷ lệ / suy ra'}</b></div>`) + '</div>';
@@ -1873,6 +1878,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     h += `<table class="ox"><tr><th>${q ? 'Quý' : 'Tháng'}</th><th>${Y - 1}</th><th>${Y}</th><th>±</th></tr>${rows}${tot}</table>`;
     if (Object.keys(E).length) h += `<p class="muted" style="font-size:11.5px;margin:6px 2px 0">Số màu nhạt = ước tính / suy ra.</p>`;
     if (m.bk) h += `<p class="muted" style="font-size:11.5px;margin:6px 2px 0">⚠ Từ ${per(m.bk)} Cảng vụ thôi khai sà lan → không so cùng kỳ 12 tháng (khác cách tính).</p>`;
+    if (m.bk2) h += `<p class="muted" style="font-size:11.5px;margin:6px 2px 0">${esc(m.bkt || '')}</p>`;
     h += `<p class="muted" style="font-size:11.5px;margin:6px 2px 0">${esc(c.nt || '')}</p></div>`;
     const g = (o.gr || []).find(x => x.t === OXT);
     if (g) {
@@ -2652,7 +2658,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     if (d.go) { if (d.oxt) { OXT = d.oxt; OXM = 0; LS.set('oxt', OXT); const c = ((S().ops || {}).det || []).find(z => z.t === OXT); setVw('nganh', c && oxVm(c) ? 'vm' : 'dn'); } goPage(d.go, true); return; }
     if (d.hgc) { HGC = d.hgc; HGB = ''; LS.set('hgc', HGC); LS.set('hgb', ''); render(true); return; }
     if (d.hgb !== undefined) { HGB = d.hgb; LS.set('hgb', HGB); render(true); return; }
-    if (d.oxt) { OXT = d.oxt; OXM = 0; LS.set('oxt', OXT); LS.set('oxm', 0); render(true); return; }
+    if (d.oxt) { const kl = b.classList.contains('vmk'); OXT = d.oxt; OXM = 0; LS.set('oxt', OXT); LS.set('oxm', 0); render(true); if (kl) { const H = [...document.querySelectorAll('#pg .h2')].pop(); if (H) H.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
     if (d.oxm !== undefined) { OXM = d.oxm === 'lh' ? 'lh' : +d.oxm; LS.set('oxm', OXM); render(true); return; }
     if (d.addw) { if (addWatch(d.addw)) { rerender(); flash(`Đã thêm ${d.addw} vào Theo dõi.`, false, 2500); } return; }
     if (d.buy) { txOpen('BUY', d.buy); return; }
