@@ -538,7 +538,7 @@ body{padding-top:0;font-weight:600}
 /* phân bổ */
 .tm{position:relative;height:236px;border-radius:14px;overflow:hidden}.tm button{position:absolute;border:0;padding:6px 8px;text-align:left;border-radius:5px;overflow:hidden;color:#fff;line-height:1.2}.tm b{display:block;font-size:14px;font-weight:800}.tm small{display:block;font-size:12px;font-weight:700;white-space:nowrap}
 .sb{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:30px;font-size:13px;font-weight:700}.sb span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb .t{position:relative;height:12px;border-radius:4px;background:var(--sf2)}.sb .t i{position:absolute;left:0;top:0;height:100%;border-radius:4px;background:hsl(var(--h,40) var(--s,48%) 50%)}.sb .t::after{content:"";position:absolute;left:var(--lim);top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.6}.sb b{text-align:right;font-weight:800}
-.pbs{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;height:150px;margin:10px 0 4px}.pbs>div{position:relative}.pbs i{position:absolute;width:44%;border-radius:2px}.pbs .p{left:4%}.pbs .b{right:4%;background:var(--sf3)}.pbs small{position:absolute;left:-4px;right:-4px;bottom:-18px;text-align:center;font-size:11px;color:var(--tx3);font-weight:700}.pbs .z{position:absolute;left:-2px;right:-2px;height:1px;background:var(--bd2);width:auto}
+.pbs{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;height:150px;margin:10px 0 4px}.pbs>div{position:relative}.pbs i{position:absolute;width:44%;border-radius:2px}.pbs .p{left:4%}:root{--vnb:#cbbd9f}:root[data-theme=dark]{--vnb:#857d6e}.pbs .b{right:4%;background:var(--vnb)}.pbs small{position:absolute;left:-4px;right:-4px;bottom:-18px;text-align:center;font-size:11px;color:var(--tx3);font-weight:700}.pbs .z{position:absolute;left:-2px;right:-2px;height:1px;background:var(--bd2);width:auto}
 table.tb{width:100%;border-collapse:collapse;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}table.tb th{font-size:12px;color:var(--tx3);font-weight:700;text-align:right;padding:4px 0 6px}table.tb td{text-align:right;padding:8px 0;border-top:1px solid var(--bd)}table.tb th:first-child,table.tb td:first-child{text-align:left}table.tb td.s{font-weight:650;color:var(--tx3)}
 /* thanh trượt */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:none;margin:0}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--sf3)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--gold);border:3px solid var(--sf);box-shadow:0 1px 5px rgba(0,0,0,.3)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--sf3)}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:3px solid var(--sf)}
@@ -639,7 +639,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const rid = p => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 7);
   const LS = { get(k, d) { try { const v = localStorage.getItem('qm-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('qm-' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }, del(k) { try { localStorage.removeItem('qm-' + k); } catch (e) { /* bỏ qua */ } } };
-  const APPV = 'bản 31/12 v21';
+  const APPV = 'bản 31/12 v22';
   const RECENT_MAX = 10;              // Tra mã: chỉ giữ 10 mã tra gần nhất
   const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // xem thử trên máy tính: đọc thẳng app, không cần Gist
   const th = LS.get('theme', '') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -725,7 +725,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
   const GOF = {}; Object.keys(GRP).forEach(g => GRP[g][1].forEach(x => { GOF[x[0]] = g; }));
   const ALIAS = { opp: ['cv', 'w'], ops: ['nganh', 'all'], port: ['nganh', 'port'] };      // mã trang cũ còn nằm trong bộ nhớ máy / nút cũ
   /* nút chọn trong từng mục (nhớ trên máy) */
-  const VW = Object.assign({ pf: 'kl', pb: 'day', hq: 'vni', cv: 'f', pv: 'pv', kt: 'held', ktf: 'all', sim: 'gd', nganh: 'all', cang: 'hang', wd: 'ix', news: 'all', rg: 3, sdr: 6, cb: 'dn', ob: 'ob', bao: 'gy' }, LS.get('vw', {}));
+  const VW = Object.assign({ pf: 'kl', pb: 'day', hq: 'vni', hqy: '13', txk: 'mb', cv: 'f', pv: 'pv', kt: 'held', ktf: 'all', sim: 'gd', nganh: 'all', cang: 'hang', wd: 'ix', news: 'all', rg: 3, sdr: 6, cb: 'dn', ob: 'ob', bao: 'gy' }, LS.get('vw', {}));
   if (VW.pv === 'kl') VW.pv = 'pv';
   const setVw = (k, v) => { VW[k] = v; LS.set('vw', VW); };
   const sgm = (k, L) => `<div class="seg">${L.map(x => `<button data-vw="${k}:${x[0]}" class="${String(VW[k]) === String(x[0]) ? 'on' : ''}">${x[1]}${x[2] != null ? `<small>${x[2]}</small>` : ''}</button>`).join('')}</div>`;
@@ -1204,7 +1204,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const row = x => { const n = days(x[0]), w = W2[new Date(x[0] + 'T00:00:00Z').getUTCDay()]; return `<${x[1] ? `button data-open="${esc(x[1])}" data-sdt="tin"` : 'div'} class="cl"><span class="dy"><b class="num">${+x[0].slice(8)}</b><small>th ${+x[0].slice(5, 7)}</small></span><span class="m"><b>${esc(x[2])}</b><small>${n === 0 ? 'Hôm nay' : n === 1 ? 'Ngày mai' : `${cap1(w)}, còn ${n} ngày`}${x[3] ? '. ' + esc(x[3]) : ''}</small></span></${x[1] ? 'button' : 'div'}>`; };
     const A = O.filter(x => days(x[0]) <= 7), B = O.filter(x => days(x[0]) > 7);
     return `<h2 class="h2" style="margin-top:2px">Trong 7 ngày tới</h2>${A.length ? `<div class="list">${A.map(row).join('')}</div>` : '<div class="card empty" style="padding:16px">Không có sự kiện nào của mã bạn giữ hoặc theo dõi.</div>'}
-      ${B.length ? `<h2 class="h2">Sau đó</h2><div class="list">${B.slice(0, 7).map(row).join('')}</div>` : ''}${seaCard((SNAP || {}).sea)}`;
+      ${B.length ? `<h2 class="h2">Sau đó</h2><div class="list">${more(B.map(row), 7, 'lich', `Xem thêm ${B.length - 7} sự kiện`)}</div>` : ''}${seaCard((SNAP || {}).sea)}`;
   }
   function pgBctc() {
     const B = S().bc; if (!B || !B.r) return none('Chưa có số BCTC', 'Máy tính gửi phần này sau khi mở app vài phút. Mở app trên máy tính rồi đồng bộ lại.');
@@ -1262,18 +1262,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
   }
   function pgHq() {
     const P = S().pfm, v = VW.hq; if (!P) return none('Chưa có số hiệu quả', 'Cần bản app mới trên máy tính (đợt 137), rồi đồng bộ lại.');
-    const sg = sgm('hq', [['vni', 'So VN-Index'], ['mo', 'Từng tháng'], ['tk', 'Từng mã']]);
+    const sg = sgm('hq', [['vni', 'So VN-Index'], ['mo', 'Tháng, năm'], ['tk', 'Từng mã']]);
     if (v === 'mo') {
-      const M = P.mo || [], A = M.flatMap(x => [x[1], x[2]]).filter(isN).concat(0), hi = Math.max(...A), lo = Math.min(...A), Y = z => (hi - z) / (hi - lo || 1) * 100, bar = (z, c, col) => (isN(z) ? `<i class="${c}" style="top:${Math.min(Y(z), Y(0)).toFixed(1)}%;height:${Math.max(0.8, Math.abs(Y(z) - Y(0))).toFixed(1)}%${col ? ';background:' + col : ''}"></i>` : '');
-      const win = M.filter(x => isN(x[1]) && isN(x[2]) && x[1] > x[2]).length, k = P.rk || {};
-      return sg + `<div class="card"><h2>13 tháng gần nhất</h2><div class="lgd"><span><i style="background:var(--up);height:9px;vertical-align:0"></i>Danh mục lãi</span><span><i style="background:var(--dn);height:9px;vertical-align:0"></i>lỗ</span><span><i style="background:var(--sf3);height:9px;vertical-align:0"></i>VN-Index</span></div>
-        <div class="pbs" style="margin-bottom:26px">${M.map(x => `<div><span class="z" style="top:${Y(0).toFixed(1)}%"></span>${bar(x[1], 'p', x[1] >= 0 ? 'var(--up)' : 'var(--dn)')}${bar(x[2], 'b')}<small>${+x[0].slice(5)}</small></div>`).join('')}</div></div>
-        <div class="card"><table class="tb"><tr><th>Tháng</th><th>Danh mục</th><th>VN-Index</th><th>Hơn / kém</th></tr>${M.slice().reverse().slice(0, 6).map(x => `<tr><td>${+x[0].slice(5)}/${x[0].slice(0, 4)}</td><td class="${ud(x[1])}">${fm(x[1])}</td><td class="s">${fm(x[2])}</td><td class="${ud(x[1] - x[2])}">${fm(x[1] - x[2]).replace('%', '')}</td></tr>`).join('')}</table>
-        <p class="muted" style="margin:10px 0 0">Hơn VN-Index ${win}/${M.length} tháng gần nhất${k.mn ? `, ${k.mb}/${k.mn} tháng từ đầu` : ''}. "Hơn / kém" tính bằng điểm %.</p></div>`;
+      /* đợt 153: đủ mọi tháng (P.mx) và từng năm (P.yr), kèm tiền lãi lỗ; ảnh chụp cũ chỉ có 13 tháng (P.mo) */
+      const MX = (P.mx && P.mx.length ? P.mx : P.mo) || [], YR = P.yr || [], ys = [...new Set(MX.map(x => x[0].slice(0, 4)))].reverse(), sel = ys.includes(String(VW.hqy)) && P.mx ? String(VW.hqy) : '13';
+      const M = sel === '13' ? MX.slice(-13) : MX.filter(x => x[0].startsWith(sel)), A = M.flatMap(x => [x[1], x[2]]).filter(isN).concat(0), hi = Math.max(...A), lo = Math.min(...A), Y = z => (hi - z) / (hi - lo || 1) * 100, bar = (z, c, col) => (isN(z) ? `<i class="${c}" style="top:${Math.min(Y(z), Y(0)).toFixed(1)}%;height:${Math.max(0.8, Math.abs(Y(z) - Y(0))).toFixed(1)}%${col ? ';background:' + col : ''}"></i>` : '');
+      const duo = L => L.filter(x => isN(x[1]) && isN(x[2])), win = duo(M).filter(x => x[1] > x[2]).length, k = P.rk || {}, tien = MX.some(x => isN(x[3])) || YR.some(x => isN(x[3]));
+      const hk = x => (isN(x[1]) && isN(x[2]) ? `<td class="${ud(x[1] - x[2])}">${fm(x[1] - x[2]).replace('%', '')}</td>` : '<td class="s">–</td>'), dong = (x, ten) => `<tr><td>${ten}</td><td class="${ud(x[1])}">${fm(x[1])}</td><td class="s">${fm(x[2])}</td>${hk(x)}${tien ? `<td class="${ud(x[3])}">${money(x[3])}</td>` : ''}</tr>`;
+      const bang = (dau, R) => `<table class="tb" style="table-layout:fixed;font-size:13.5px"><colgroup><col style="width:${tien ? 17 : 22}%"><col><col><col>${tien ? '<col style="width:25%">' : ''}</colgroup>${dau ? `<tr><th>${dau}</th><th>Danh mục</th><th>VN-Index</th><th>Chênh</th>${tien ? '<th>Lãi lỗ</th>' : ''}</tr>` : ''}${R.join('')}</table>`;
+      const dai = (dau, R, n, khoa, dv) => bang(dau, R.slice(0, n)) + (R.length > n ? gap(khoa, `<b>Xem thêm ${R.length - n} ${dv}</b>`, bang('', R.slice(n))) : '');
+      const dt = String(P.d0 || ''), RY = YR.slice().reverse().map(x => dong(x, x[0])), RM = M.slice().reverse().map(x => dong(x, `${+x[0].slice(5)}/${x[0].slice(0, 4)}`));
+      return sg + (YR.length ? `<div class="card"><h2>Từng năm</h2>${dai('Năm', RY, 5, 'hqy', 'năm')}${dt && !/-01-0\d$/.test(dt) ? `<p class="muted" style="margin:10px 0 0">Năm ${dt.slice(0, 4)} tính từ ${dm(dt)}, ngày sổ bắt đầu; năm nay tính đến phiên gần nhất.</p>` : ''}</div>` : '')
+        + (P.mx && ys.length > 1 ? flt('hqy', [['13', '13 tháng gần nhất']].concat(ys.map(y => [y, 'Năm ' + y]))) : '')
+        + `<div class="card"><h2>${sel === '13' ? `${M.length} tháng gần nhất` : `Từng tháng năm ${sel}`}</h2><div class="lgd"><span><i style="background:var(--up);height:9px;vertical-align:0"></i>Danh mục lãi</span><span><i style="background:var(--dn);height:9px;vertical-align:0"></i>lỗ</span><span><i style="background:var(--vnb);height:9px;vertical-align:0"></i>VN-Index</span></div>
+        <div class="pbs" style="margin-bottom:26px;grid-template-columns:repeat(${Math.max(M.length, sel === '13' ? 1 : 12)},minmax(0,1fr))">${M.map(x => `<div><span class="z" style="top:${Y(0).toFixed(1)}%"></span>${bar(x[1], 'p', x[1] >= 0 ? 'var(--up)' : 'var(--dn)')}${bar(x[2], 'b')}<small>${+x[0].slice(5)}</small></div>`).join('')}</div>
+        ${dai('Tháng', RM, sel === '13' ? 6 : 12, 'hqm', 'tháng')}
+        <p class="muted" style="margin:10px 0 0">Hơn VN-Index ${win}/${duo(M).length} tháng đang xem${k.mn ? `, ${k.mb}/${k.mn} tháng từ đầu` : ''}. "Chênh" là danh mục trừ VN-Index, tính bằng điểm %.${tien ? ' Lãi lỗ là số tiền, không tính nạp rút.' : ''}</p></div>`
+        + (P.mx ? '' : '<p class="muted" style="margin:8px 4px 0">Máy tính mới gửi 13 tháng. Mở lại app trên máy tính (bản 31/12) rồi đồng bộ để xem đủ các tháng và từng năm.</p>');
     }
     if (v === 'tk') {
       const L = (P.tk || []).map(x => [x[0], x[1], 0, x[2]]), sum = L.reduce((a, x) => a + x[1], 0), up = L.filter(x => x[1] > 0), dn = L.filter(x => x[1] < 0);
-      return sg + `<div class="card"><h2>Lãi lỗ từ đầu theo mã</h2>${dvb(L, money)}<p class="muted" style="margin:10px 0 0">Gồm phần đã bán, đang giữ và cổ tức. Chữ đậm là mã còn giữ. ${up[0] ? `${esc(up[0][0])} đóng góp nhiều nhất (${money(up[0][1])})` : ''}${dn.length ? `, ${esc(dn[dn.length - 1][0])} kéo xuống nhiều nhất (${money(dn[dn.length - 1][1])})` : ''}. ${(P.tk || []).length >= 16 ? 'Chỉ hiện 8 mã lãi nhất và 8 mã lỗ nhất.' : `Cộng lại ${money(sum)}.`}</p></div>`;
+      return sg + `<div class="card"><h2>Lãi lỗ từ đầu theo mã</h2>${dvb(L, money)}<p class="muted" style="margin:10px 0 0">Gồm phần đã bán, đang giữ và cổ tức. Chữ đậm là mã còn giữ. ${up[0] ? `${esc(up[0][0])} đóng góp nhiều nhất (${money(up[0][1])})` : ''}${dn.length ? `, ${esc(dn[dn.length - 1][0])} kéo xuống nhiều nhất (${money(dn[dn.length - 1][1])})` : ''}. ${P.tka ? `Đang hiện 8 mã lãi nhất và 8 mã lỗ nhất; cộng cả ${P.tka.length} mã là ${money(P.tka.reduce((a, x) => a + x[1], 0))}.` : (P.tk || []).length >= 16 ? 'Chỉ hiện 8 mã lãi nhất và 8 mã lỗ nhất.' : `Cộng lại ${money(sum)}.`}</p>${P.tka ? gap('hqt', `<b>Xem thêm ${P.tka.length - 16} mã ở giữa</b>`, dvb(P.tka.slice(8, -8).map(x => [x[0], x[1], 0, x[2]]), money)) : ''}</div>`;
     }
     const k = P.rk || {}, N = (S().notes || []).filter(n => !/tập trung|ngành|top \d/i.test(n.title || '')), LB = { YTD: 'Từ đầu năm', 'Từ đầu': 'Từ đầu' };
     return sg + `<div class="card">${perfHTML('hq', 0, 170)}</div><div class="card"><table class="tb"><tr><th>Kỳ</th><th>Danh mục</th><th>VN-Index</th><th>Tiền lãi lỗ</th></tr>${(P.pr || []).map(x => `<tr><td>${esc(LB[x[0]] || x[0])}</td><td class="${ud(x[1])}">${fm(x[1])}</td><td class="s">${fm(x[2])}</td><td class="${ud(x[3])}">${money(x[3])}</td></tr>`).join('')}</table>
@@ -1296,14 +1305,46 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const st = stressHTML(); if (st) h += `<div class="card"><h2>Nếu thị trường giảm thì sao</h2><div id="stx">${st}</div></div>`;
     return h || none('Chưa có số kỷ luật vốn');
   }
-  function pgPfl() {
+  /* đợt 153: sổ lệnh đủ như máy tính. s.txs = 20 lệnh gần nhất (sửa / xóa được) · s.tl = phần cũ hơn, mảng ngắn, chỉ xem (khuôn ở pm/sync._tl). Lọc theo loại, mã, tháng; mỗi lần bấm hiện thêm 30 lệnh. */
+  const TLK = { B: 'BUY', S: 'SELL', N: 'DEPOSIT', R: 'WITHDRAW', C: 'DIV_CASH', T: 'DIV_STOCK', P: 'MARGIN_PAY', V: 'MARGIN_BORROW', M: 'MARGIN_SET', G: 'COST_SET', L: 'MARGIN_INT' };
+  const TXG = { mb: ['BUY', 'SELL'], nr: ['DEPOSIT', 'WITHDRAW'], ct: ['DIV_CASH', 'DIV_STOCK'], vay: ['MARGIN_PAY', 'MARGIN_BORROW', 'MARGIN_SET', 'MARGIN_INT'] };
+  const TXN0 = 10, TXF = { q: '', m: '', n: TXN0 };
+  let TXC = null;
+  function txAll() {
+    if (TXC && TXC.s === SNAP) return TXC.L;
+    const s = SNAP || {}, Z = s.tl || {}, t0 = Z.d0 ? Date.parse(Z.d0 + 'T00:00:00Z') : 0;
+    const L = (s.txs || []).concat((Z.r || []).map(r => ({ d: new Date(t0 + r[0] * 864e5).toISOString().slice(0, 10), ty: TLK[r[1]] || r[1], t: r[2] || '', q: r[3] || 0, p: r[4] || 0, a: r[5] || 0, au: r[6], cu: 1 })));
+    L.forEach((x, i) => { x._i = i; }); L.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a._i - b._i));
+    TXC = { s: SNAP, L }; return L;
+  }
+  function txBar() {
+    const L = txAll(), c = k => L.filter(x => TXG[k].includes(x.ty)).length; if (L.length <= TXN0) return '';
+    if (VW.txk !== 'all' && !(TXG[VW.txk] && c(VW.txk))) VW.txk = c('mb') ? 'mb' : 'all';
+    const F = [['mb', 'Mua bán'], ['nr', 'Nạp rút'], ['ct', 'Cổ tức'], ['vay', 'Vay, lãi vay']].filter(x => c(x[0])).map(x => x.concat(c(x[0]))).concat([['all', 'Tất cả', L.length]]);
+    const M = [...new Set(L.map(x => x.d.slice(0, 7)))], Y = [...new Set(M.map(m => m.slice(0, 4)))], st = 'min-width:0;height:46px;border:1px solid var(--bd2);border-radius:14px;background:var(--sf);color:var(--tx);padding:0 12px;font-size:16px;font-weight:700';
+    return flt('txk', F) + `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px"><input id="txq" placeholder="Lọc theo mã" value="${esc(TXF.q)}" autocomplete="off" autocapitalize="characters" aria-label="Lọc sổ lệnh theo mã" style="${st}"><select id="txm" aria-label="Lọc sổ lệnh theo tháng, năm" style="${st}"><option value="">Mọi tháng</option>${Y.map(y => `<optgroup label="${y}"><option value="${y}"${TXF.m === y ? ' selected' : ''}>Cả năm ${y}</option>${M.filter(m => m.startsWith(y)).map(m => `<option value="${m}"${TXF.m === m ? ' selected' : ''}>Tháng ${+m.slice(5)}/${y}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
+  }
+  function txList() {
     const s = SNAP, cw = canWrite(), delOf = {}; for (const o of OUTBOX) if (o.op === 'del') delOf[o.id] = 'đang xóa'; else if (o.edit && o.txn) delOf[o.txn.id] = 'đang sửa';
+    const A = txAll(), g = A.length > TXN0 ? TXG[VW.txk] : null, L = A.filter(x => (!g || g.includes(x.ty)) && (!TXF.q || x.t.startsWith(TXF.q)) && (!TXF.m || x.d.startsWith(TXF.m)));
+    if (!L.length) return none('Không có lệnh nào khớp', 'Đổi loại, mã hoặc tháng ở trên.');
+    const one = x => { const nho = [x.cu ? (x.ty === 'MARGIN_INT' ? `${x.q} lần trong tháng ${+x.d.slice(5, 7)}` : x.au ? 'app tự ghi' : '') : x.xl ? 'từ file Excel' : x.n || (/^e[hmg]/.test(x.id || '') ? 'từ email' : 'nhập tay'), delOf[x.id] ? '⏳ ' + delOf[x.id] : ''].filter(Boolean).join(', ');
+      return `<button class="tx" ${cw && !x.xl && !x.cu ? `data-tx="${esc(x.id)}"` : 'disabled'} style="color:inherit"><span class="ty ${x.ty}">${esc(TY[x.ty] || x.ty)}</span><div><b class="num">${esc(x.t ? x.t + ' ' : '')}${x.q && x.ty !== 'MARGIN_INT' ? n0.format(x.q) + ' cp' : ''}${x.p ? ' × ' + px(x.p) : ''}${x.a ? ' ' + abs0(x.a) : ''}</b>${nho ? `<small>${esc(nho)}</small>` : ''}</div><span class="muted num">${x.q && x.p ? abs0(x.q * x.p) : ''}</span></button>`; };
+    const tg = (ty, f) => L.reduce((a, x) => a + (x.ty === ty ? f(x) : 0), 0), gt = x => x.q * x.p, C = [['BUY', 'mua', gt], ['SELL', 'bán', gt], ['DEPOSIT', 'nạp', x => x.a], ['WITHDRAW', 'rút', x => x.a], ['DIV_CASH', 'cổ tức tiền', x => x.a], ['MARGIN_INT', 'lãi vay', x => x.a]].map(c => [c[1], tg(c[0], c[2])]).filter(c => c[1] >= 500);
+    const by = {}, ds = [], hien = []; L.forEach(x => { if (!by[x.d]) { by[x.d] = []; ds.push(x.d); } by[x.d].push(x); }); let n = 0; for (const d of ds) { if (n >= TXF.n) break; hien.push(d); n += by[d].length; }
+    const con = L.length - n, cu = hien.some(d => by[d].some(x => x.cu));
+    return (A.length > TXN0 ? `<p class="muted num" style="margin:0 4px 10px"><b style="color:var(--tx)">${n0.format(L.length)} lệnh</b>${C.length ? ': ' + C.map(c => `${c[0]} ${abs0(c[1])}`).join(', ') : ''}</p>` : '')
+      + hien.map(d => `<h2 class="h2">${dm(d)}/${d.slice(0, 4)}</h2><div class="card" style="padding:2px 14px">${by[d].map(one).join('')}</div>`).join('')
+      + (con > 0 || TXF.n > TXN0 ? `<div style="display:flex;gap:8px;margin:12px 0">${con > 0 ? `<button class="btn" style="flex:2;background:var(--sf);color:var(--pri-ink);border:1px solid var(--bd2);box-shadow:none" data-txn="+">Xem thêm ${Math.min(30, con)} lệnh (còn ${n0.format(con)})</button>` : ''}${TXF.n > TXN0 ? '<button class="btn" style="flex:1;background:var(--sf);color:var(--pri-ink);border:1px solid var(--bd2);box-shadow:none" data-txn="0">Thu gọn</button>' : ''}</div>` : '')
+      + (!s.tl && (s.txs || []).length >= 20 ? '<p class="muted" style="margin:0 4px 8px">Máy tính mới gửi 20 lệnh gần nhất. Mở lại app trên máy tính (bản 31/12) rồi đồng bộ để xem đủ sổ.</p>' : '')
+      + (cw ? `<p class="muted" style="margin:0 4px">Bấm một lệnh để sửa hoặc xóa.${cu ? ' Lệnh cũ hơn 20 lệnh gần nhất thì sửa trên máy tính.' : ''}</p>` : '');
+  }
+  const txVe = () => { const e = $('#txl'); if (e) e.innerHTML = txList(); };
+  function pgPfl() {
+    const cw = canWrite();
     const btn = cw ? '<div class="qa" style="margin:0 0 12px"><button class="b" data-new="BUY">Mua</button><button class="s" data-new="SELL">Bán</button><button data-new="DEPOSIT">Nạp tiền</button><button data-new="WITHDRAW">Khác</button></div>' : FULL;
     const out = OUTBOX.length ? `<h2 class="h2">Chờ máy tính ghi sổ <span class="n">${OUTBOX.length}</span></h2><div class="card" style="padding:4px 14px">${OUTBOX.map(o => `<div class="tx"><span class="ty ${o.op === 'del' ? 'SELL' : (o.txn || {}).type || ''}">${o.sl ? 'Hoàn tác' : o.op === 'del' ? 'Xóa' : o.edit ? 'Sửa' : esc(TY[(o.txn || {}).type] || '')}</span><div><b>${esc(opText(o))}</b><small>${o.txn ? 'ngày ' + dm(o.txn.date) + ', ' : ''}nhập ${dmhm(o.ts)}, ${DIRTY ? 'chưa gửi lên' : 'đã gửi, chờ máy tính'}</small></div>${o.sl ? '<span></span>' : `<button class="btn risk" style="height:40px;padding:0 12px;font-size:13px" data-cancel="${esc(o.oid)}">Hủy</button>`}</div>`).join('')}<p class="muted" style="margin:8px 0">Máy tính ghi sổ ở lần đồng bộ kế tiếp. Số trên điện thoại đã tạm tính theo các lệnh này.</p></div>` : '';
-    const X = s.txs || [], one = x => `<button class="tx" ${cw && !x.xl ? `data-tx="${esc(x.id)}"` : 'disabled'} style="color:inherit"><span class="ty ${x.ty}">${esc(TY[x.ty] || x.ty)}</span><div><b class="num">${esc(x.t ? x.t + ' ' : '')}${x.q ? n0.format(x.q) + ' cp' : ''}${x.p ? ' × ' + px(x.p) : ''}${x.a ? ' ' + abs0(x.a) : ''}</b><small>${x.xl ? 'từ file Excel' : esc(x.n || 'nhập tay')}${delOf[x.id] ? ', ⏳ ' + delOf[x.id] : ''}</small></div><span class="muted num">${x.q && x.p ? abs0(x.q * x.p) : ''}</span></button>`;
-    const by = {}; X.forEach(x => { (by[x.d] = by[x.d] || []).push(x); }); const ds = Object.keys(by).sort().reverse(); let n = 0; const A = [], B = []; ds.forEach(d => { (n < 8 ? A : B).push(d); n += by[d].length; });
-    const grp = d => `<h2 class="h2">${dm(d)}/${d.slice(0, 4)}</h2><div class="card" style="padding:2px 14px">${by[d].map(one).join('')}</div>`;
-    return btn + out + (X.length ? A.map(grp).join('') + (B.length ? `<div class="card" style="padding:2px 14px">${gap('txb', `<b>Xem ${B.reduce((a, d) => a + by[d].length, 0)} lệnh cũ hơn</b>`, B.map(d => `<p class="muted" style="margin:10px 0 0;font-weight:800">${dm(d)}/${d.slice(0, 4)}</p>` + by[d].map(one).join('')).join(''))}</div>` : '') + (cw ? '<p class="muted" style="margin:0 4px">Bấm một lệnh để sửa hoặc xóa.</p>' : '') : none('Chưa có lệnh nào'));
+    return btn + out + (txAll().length ? txBar() + `<div id="txl">${txList()}</div>` : none('Chưa có lệnh nào'));
   }
 
   /* ================================================================== THỊ TRƯỜNG */
@@ -1338,8 +1379,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const row = x => `<div class="rw nt"><span class="m"><b>${esc(String(x.n || '').replace(/\s*\(.*$/, ''))}</b><small><span>${isN(x.m1) ? `1 tháng ${fm(x.m1, 0)}` : ''}${isN(x.ytd) ? `${isN(x.m1) ? ', ' : ''}từ đầu năm ${fm(x.ytd, 0)}` : ''}${!isN(x.m1) && !isN(x.ytd) ? (x.d ? 'đến ' + dm(x.d) : '') : ''}</span></small></span><span class="e num"><b>${val(x)}</b><small class="${ud(x.d1)}">${d1(x)}</small></span></div>`;
     const lst = L => (L.length ? `<div class="list">${L.map(row).join('')}</div>` : none('Chưa có số', 'Mở app trên máy tính vài phút rồi đồng bộ lại.'));
     const sg = sgm('wd', [['ix', 'Chỉ số, tỷ giá'], ['cm', 'Hàng hoá', C.length || null], ['tk', 'Ảnh hưởng mã']]);
-    if (v === 'tk') { const Y = (S().yn || []).filter(r => (r.w || []).some(t => held().includes(t))).slice(0, 14);
-      return sg + (X.length ? `<h2 class="h2">Hàng hoá vừa đổi chiều</h2><div class="list">${X.map(x => rw(x.t, esc(x.lb || ''), `<span>${esc(x.txt || x.com || '')}</span>`, '', x.h ? 'đang giữ' : '')).join('')}</div>` : '') + (Y.length ? `<h2 class="h2">Yếu tố ngành của mã đang giữ</h2><div class="list">${Y.map(r => { const T = (r.w || []).filter(t => held().includes(t)); return rw(T[0], esc(r.n), `<span>${T.slice(0, 4).map(esc).join(', ')}${r.p ? ', đến ' + (/^\d{4}-\d{2}$/.test(r.p) ? +r.p.slice(5) + '/' + r.p.slice(0, 4) : dm(r.p)) : ''}</span>`, isN(r.v) ? NF(Math.abs(r.v) >= 100 ? 0 : 2).format(r.v) : '–', `<span class="${ud(r.c)}">${r.k === 'diff' ? (isN(r.c) ? (r.c >= 0 ? '+' : '−') + n2.format(Math.abs(r.c)) : '') : fm(r.c)}</span>`, { tab: 'cb' }); }).join('')}</div><p class="muted" style="margin:8px 4px 0">So với kỳ trước của từng chuỗi số. Chỉ là yếu tố đầu vào hoặc đầu ra của ngành, không phải nhận định mua bán.</p>` : X.length ? '' : none('Chưa có số ngành')); }
+    if (v === 'tk') { const Y = (S().yn || []).filter(r => (r.w || []).some(t => held().includes(t)));
+      return sg + (X.length ? `<h2 class="h2">Hàng hoá vừa đổi chiều</h2><div class="list">${X.map(x => rw(x.t, esc(x.lb || ''), `<span>${esc(x.txt || x.com || '')}</span>`, '', x.h ? 'đang giữ' : '')).join('')}</div>` : '') + (Y.length ? `<h2 class="h2">Yếu tố ngành của mã đang giữ</h2><div class="list">${more(Y.map(r => { const T = (r.w || []).filter(t => held().includes(t)); return rw(T[0], esc(r.n), `<span>${T.slice(0, 4).map(esc).join(', ')}${r.p ? ', đến ' + (/^\d{4}-\d{2}$/.test(r.p) ? +r.p.slice(5) + '/' + r.p.slice(0, 4) : dm(r.p)) : ''}</span>`, isN(r.v) ? NF(Math.abs(r.v) >= 100 ? 0 : 2).format(r.v) : '–', `<span class="${ud(r.c)}">${r.k === 'diff' ? (isN(r.c) ? (r.c >= 0 ? '+' : '−') + n2.format(Math.abs(r.c)) : '') : fm(r.c)}</span>`, { tab: 'cb' }); }), 14, 'wdyn', `Xem thêm ${Y.length - 14} yếu tố`)}</div><p class="muted" style="margin:8px 4px 0">So với kỳ trước của từng chuỗi số. Chỉ là yếu tố đầu vào hoặc đầu ra của ngành, không phải nhận định mua bán.</p>` : X.length ? '' : none('Chưa có số ngành')); }
     return sg + lst(v === 'cm' ? C : W) + (v === 'cm' ? '' : '') + `<p class="muted" style="margin:8px 4px 0">% bên phải là thay đổi phiên gần nhất. Bản tin ${dmhm(mk.bts)}.</p>`;
   }
   function pgNews() {
@@ -1555,6 +1596,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const k = (S().kl || {})[m.t], h = held().includes(m.t), c = k ? chot(k) : '', dat = k && (k.ft === 'good' || (k.ft === 'info' && /^DOANH NGHIỆP ĐẠT/.test(k.f || ''))), xau = k && (k.ft === 'bad' || k.ft === 'warn'), giam = ((S().qt || {}).i === 2);
     if (m.e.b === 'mua') {
       if (m.e.hong) return { l: 'Đã hỏng', tn: '', v: 'Sau khi báo, giá đã đóng cửa dưới MA50.' };
+      if (dat && /BẰNG TIỀN BÁN/.test(k.f || '')) return { l: 'Chỉ mua bằng tiền bán', tn: 'info', gy: h ? 0 : 1, v: 'Doanh nghiệp đạt nhưng cổ phiếu trong danh mục đã quá mức tối đa lúc này: có tiền từ lệnh bán mã khác thì mới mua.' };      // đợt 152
       if (dat) return { l: 'Gợi ý mua', tn: 'good', gy: 1, v: `Doanh nghiệp đạt điều kiện.${giam ? ' Thị trường đang giảm: chỉ mua phần nhỏ.' : ''}` };
       if (xau) return { l: 'Không mua thêm', tn: '', v: `Đồ thị đẹp nhưng câu chốt của mã là «${c}».` };
       return { l: 'Tham khảo', tn: 'info', gy: h ? 0 : 1, v: k ? `Câu chốt của mã: ${c.charAt(0).toLowerCase() + c.slice(1)}. Chỉ hợp lệnh ngắn hạn.` : 'Chưa có câu chốt về doanh nghiệp, chỉ hợp lệnh ngắn hạn.' };
@@ -1603,7 +1645,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const nt = window.Notification && Notification.permission !== 'granted';
     return `<div class="bh"><span class="emi"><span><img src="emilya.webp" alt="" width="46" height="46"></span></span><div><p>${say}</p><small>${ld ? `Nến ngày đến ${dm(ld)}, tự tính trên điện thoại.` : ''}</small></div></div>`
       + sgm('bao', [['gy', 'Gợi ý', G.length || null], ['all', 'Tất cả', A.length || null]])
-      + (v === 'all' ? (L.length ? Object.keys(by).slice(0, 6).map(d => `<h2 class="h2">${ngay(d)}</h2><div class="list">${by[d].map(baoRow).join('')}</div>`).join('') : '') : (GM.length ? `<h2 class="h2" style="margin-top:2px">Có thể mua <span class="n">${GM.length}</span></h2>${GM.slice(0, 3).map(baoCard).join('')}` : have.length ? `<div class="card empty" style="padding:16px">Chưa có mẫu mua nào đáng làm theo.</div>` : '') + (GB.length ? baoBan(GB) : ''))
+      + (v === 'all' ? (L.length ? (D => D.slice(0, 6).join('') + (D.length > 6 ? `<div class="card" style="padding:2px 14px;margin-top:12px">${gap('baod', `<b>Xem thêm ${D.length - 6} phiên trước</b>`, D.slice(6).join(''))}</div>` : ''))(Object.keys(by).map(d => `<h2 class="h2">${ngay(d)}</h2><div class="list">${by[d].map(baoRow).join('')}</div>`)) : '') : (GM.length ? `<h2 class="h2" style="margin-top:2px">Có thể mua <span class="n">${GM.length}</span></h2>${more(GM.map(baoCard), 3, 'baom', `Xem thêm ${GM.length - 3} gợi ý`)}` : have.length ? `<div class="card empty" style="padding:16px">Chưa có mẫu mua nào đáng làm theo.</div>` : '') + (GB.length ? baoBan(GB) : ''))
       + `<div class="card" style="padding:4px 14px;margin-top:12px">${nt ? `<div class="rs"><span>Rung khi có gợi ý mới (lúc trang đang mở)</span><b><button class="lk2" data-notion>Bật</button></b></div>` : ''}<div class="rs"><span>Nhắn qua Telegram cả khi không mở trang</span><b><button class="lk2" data-tool="tele">Cách cài</button></b></div>
         ${gap('baol', '<b>Bot xét những gì</b>', `<p style="margin:0 0 8px"><b>Gợi ý mua</b>: xu hướng tăng (giá trên MA50, MA50 trên MA200 và đang đi lên), rồi RSI vừa rời vùng trên 70, hoặc giá lùi về MA20 với khối lượng dưới 0,7 lần trung bình.</p><p style="margin:0 0 8px"><b>Nhắc bán, dừng mua</b>: thủng đáy 20 phiên khi đang dưới MA200, hoặc thủng MA50 với khối lượng từ 1,5 lần.</p><p style="margin:0 0 8px">Mình thử hơn 30 mẫu quen thuộc trên 316 mã từ 2018, chỉ 4 mẫu này đủ đều để giữ. Cắt MA50, MA200, vượt kháng cự, RSI dưới 30 không hơn mua ngẫu nhiên nên chỉ báo để biết.</p><p style="margin:0">Lợi thế nhỏ, khoảng 1–2% sau 60 phiên và chưa trừ phí 0,4%. Các mã trong rổ đều còn niêm yết nên quá khứ đẹp hơn thật. Để tham khảo, không phải khuyến nghị.</p>`)}</div>`;
   }
@@ -2351,12 +2393,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const ev = lichItems().filter(x => x[1] === t), nw = (s.news || []).concat(s.alerts || []).filter(n => (n.t || []).includes(t));
     if (ev.length) O.tin += bl('Lịch sắp tới', ev.map(e => `<p><b>${dm(e[0])}/${e[0].slice(0, 4)}</b> ${esc(e[2].replace(t + ' ', ''))}${e[3] ? ', ' + esc(e[3]) : ''}</p>`).join(''));
     const cn = (s.ckn || []).filter(x => x.t === t); if (cn.length) O.tin += bl('Báo cáo mới qua email', cn.map(x => `<p><b>${esc(x.bk)}${x.r ? ', ' + esc(x.r) : ''}${isN(x.tg) ? ', mục tiêu ' + px(x.tg) : ''}</b> ${esc(x.ti)} <span class="muted">${dm(x.d)}</span></p>`).join(''));
-    if (nw.length) O.tin += bl('Tin mới', nw.slice(0, 8).map(n => `<p style="padding:8px 0;margin:0;border-top:1px solid var(--bd)">${safeUrl(n.lk) ? `<a href="${esc(safeUrl(n.lk))}" target="_blank" rel="noopener noreferrer" style="color:var(--tx);text-decoration:none;font-weight:700">${esc(n.ti)}</a>` : esc(n.ti)}<br><span class="muted">${ago(n.ts)} trước${n.src ? ', ' + esc(n.src) : ''}</span></p>`).join(''));
+    if (nw.length) O.tin += bl('Tin mới', more(nw.map(n => `<p style="padding:8px 0;margin:0;border-top:1px solid var(--bd)">${safeUrl(n.lk) ? `<a href="${esc(safeUrl(n.lk))}" target="_blank" rel="noopener noreferrer" style="color:var(--tx);text-decoration:none;font-weight:700">${esc(n.ti)}</a>` : esc(n.ti)}<br><span class="muted">${ago(n.ts)} trước${n.src ? ', ' + esc(n.src) : ''}</span></p>`), 8, 'sdtin', `Xem thêm ${nw.length - 8} tin`));
     return O;
   }
   function sdBao(t) {      // bot báo gì về mã này trong 40 phiên – tính từ nến đang mở nên mã nào cũng có
     if (!window.PTKT || isIx(t) || !(SD.rows || []).length) return ''; const q = nenOf(t), L = baoMa(t, q ? q.rows : SD.rows.slice(-600), q && q.tam, 40).reverse(); if (!L.length) return '<div class="card"><h2>Bot báo gì về mã này</h2><p class="muted" style="margin:0">40 phiên qua không có mẫu nào đáng chú ý.</p></div>';
-    return `<div class="card"><h2>Bot báo gì về mã này</h2>${L.slice(0, 5).map(m => { const w = baoViec(m); return `<div class="rs"><span>${ngay(m.d)}</span><b class="${w.gy ? (m.e.b === 'ban' ? 'd' : 'u') : ''}">${esc(window.PTKT.TEN[m.e.k])}</b><small>${esc(window.PTKT.dem(m.e.k))}</small></div>`; }).join('')}</div>`;
+    return `<div class="card"><h2>Bot báo gì về mã này</h2>${more(L.map(m => { const w = baoViec(m); return `<div class="rs"><span>${ngay(m.d)}</span><b class="${w.gy ? (m.e.b === 'ban' ? 'd' : 'u') : ''}">${esc(window.PTKT.TEN[m.e.k])}</b><small>${esc(window.PTKT.dem(m.e.k))}</small></div>`; }), 5, 'sdbao', `Xem thêm ${L.length - 5} lần báo`)}</div>`;
   }
   // đợt 65: "Yếu tố ngành" – số liệu ngành gắn với mã (Trạm dữ liệu trên máy tính: app tự đọc nguồn gốc / kho FinSuccess)
   function sdYn() {
@@ -2367,7 +2409,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     const val = r => (isN(r.v) ? NF(Math.abs(r.v) >= 1000 ? 0 : Math.abs(r.v) >= 100 ? 1 : 2).format(r.v) : '–');
     const chg = r => (!isN(r.c) ? '' : r.k === 'diff' ? (r.c >= 0 ? '+' : '−') + n2.format(Math.abs(r.c)) + ' điểm' : fm(r.c, 1));
     el.innerHTML = `<div class="sd-yn"><span class="muted" style="font-size:12px">Yếu tố ngành của ${esc(SD.t)}</span>
-      ${R.slice(0, 6).map(r => `<div class="yr"><div style="min-width:0">${esc(r.n)}<small>${per(r.p)} · ${esc(r.s || '')}</small></div><b>${val(r)} <small style="display:inline">${esc(r.u || '')}</small><small class="${ud(r.c)}" style="text-align:right">${chg(r)}</small></b>${spark(r.sp, r.c, 70, 24)}</div>`).join('')}
+      ${more(R.map(r => `<div class="yr"><div style="min-width:0">${esc(r.n)}<small>${per(r.p)} · ${esc(r.s || '')}</small></div><b>${val(r)} <small style="display:inline">${esc(r.u || '')}</small><small class="${ud(r.c)}" style="text-align:right">${chg(r)}</small></b>${spark(r.sp, r.c, 70, 24)}</div>`), 6, 'sdyn', `Xem thêm ${R.length - 6} yếu tố`)}
       <p class="muted" style="margin:6px 0 0;font-size:11.5px">So với kỳ trước trong chuỗi. Chỉ là đầu vào / đầu ra gắn với doanh nghiệp, không phải nhận định mua bán.</p></div>`;
   }
   // đợt 55: "Kết luận theo mã" – cùng một câu chốt với máy tính (pm/ketluan.py, gửi kèm ảnh chụp): Danh mục > Doanh nghiệp > Kỹ thuật
@@ -2651,7 +2693,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     if (d.cpt) { CP = CP.includes(d.cpt) ? CP.filter(x => x !== d.cpt) : CP.concat(d.cpt).slice(-3); LS.set('cp', CP); renderSheet(); liveSoon(); return; }
     if (d.aldel) { alertSet(d.aldel, null, null); renderSheet(); return; }
     if (d.alnew) { const t = d.alnew; hideSheet(); SDL = []; openStock(t, 'tt'); sdAlert(true); const i = $('#alHi'); if (i) i.focus(); return; }
-    if (d.vw) { const i = d.vw.indexOf(':'), k = d.vw.slice(0, i), v = d.vw.slice(i + 1); setVw(k, /^\d+$/.test(v) ? +v : v); if (k === 'sdr') sdMini(); else if (k === 'cb') sdCoban(); else if (k === 'ob') sdFill('ob'); else { render(true); liveSoon(); } return; }
+    if (d.vw) { const i = d.vw.indexOf(':'), k = d.vw.slice(0, i), v = d.vw.slice(i + 1); setVw(k, /^\d+$/.test(v) ? +v : v); if (k === 'txk') TXF.n = TXN0; if (k === 'sdr') sdMini(); else if (k === 'cb') sdCoban(); else if (k === 'ob') sdFill('ob'); else { render(true); liveSoon(); } return; }
     if (d.v && b.closest('#seg')) { VIEW = d.v; LS.set('view', VIEW); render(true); liveSoon(); return; }
     if (d.open && !d.go) { const bx = b.closest('#pg'); if (SHEET) hideSheet(); SDL = bx ? [...new Set([...bx.querySelectorAll('[data-open]')].map(x => x.dataset.open).filter(x => !isIx(x)))] : []; openStock(d.open, d.sdt); return; }
     if (d.close !== undefined) { closeSheet(); return; }
@@ -2664,6 +2706,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     if (d.buy) { txOpen('BUY', d.buy); return; }
     if (d.sell) { txOpen('SELL', d.sell); return; }
     if (d.new) { txOpen(d.new, ''); return; }
+    if (d.txn) { const y = scrollY; TXF.n = d.txn === '0' ? TXN0 : TXF.n + 30; txVe(); if (d.txn === '0') { const e = $('#txl'); if (e) e.scrollIntoView({ block: 'nearest' }); } else scrollTo(0, y); return; }
     if (d.tx) { const x = (S().txs || []).find(y => y.id === d.tx); if (x) txOpen(x.ty, x.t, x); return; }
     if (d.save) {
       const box = b.closest('.dt, .pane, .sd-info'), t = d.save, tg = box.querySelector('[data-tg]'), v = parseP(tg.value);
@@ -2707,6 +2750,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
   window.addEventListener('popstate', () => { if (!$('#fd').hidden) fdHide(); else if (SHEET) hideSheet(); else if (SD) hideStock(); else if (PAGE !== 'home') goPage('home'); });
   $('#pane').addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.f === 't') setTimeout(() => { const b = $('#tsug'); if (b) b.hidden = true; }, 200); });
   $('#pane').addEventListener('change', e => { const s = e.target.closest('[data-tysel]'); if (s && s.value) { SHEET.ty = s.value; renderSheet(); } });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'txq') { TXF.q = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); TXF.n = TXN0; txVe(); } });
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'txm') { TXF.m = e.target.value; TXF.n = TXN0; txVe(); e.target.blur(); } });      // đợt 153
   document.addEventListener('input', e => { if (e.target && e.target.id === 'pvq') { PVQ = e.target.value; const L = $('#pvl'); if (L) L.innerHTML = pvRows(S().pv || {}); } });   // đợt 63: ô tìm của thẻ "Nên làm gì" – chỉ vẽ lại danh sách, không mất con trỏ
   $('#pane').addEventListener('input', e => {
     const el = e.target, k = el.dataset.f;
